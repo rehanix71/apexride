@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | ApexRide</title>
+  <meta name="description" content="Sign in to your ApexRide account.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- ApexRide design system: Tailwind + tokens (design-system.js) + components (design-system.css) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../../src/styles/design-system.js"></script>
+  <link rel="stylesheet" href="../../../src/styles/design-system.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+<a href="#main" class="ar-skip">Skip to content</a>
+
+<!-- Navbar -->
+<header class="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-md">
+  <nav aria-label="Main" class="relative max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <a href="../../../index.html" class="flex shrink-0 items-center" aria-label="ApexRide home">
+      <img src="../../../assets/logo.svg" alt="" width="170" height="32" class="hidden h-7 w-auto dark:block">
+      <img src="../../../assets/logo-light.svg" alt="" width="170" height="32" class="h-7 w-auto dark:hidden">
+    </a>
+
+    <div class="flex items-center gap-2 md:order-last">
+      <button id="themeToggleBtn" type="button" class="ar-icon-btn" aria-label="Toggle color theme">
+        <span class="hidden dark:inline"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+        <span class="dark:hidden"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+      </button>
+      <button id="navMenuBtn" type="button" class="ar-icon-btn md:hidden" aria-controls="navMenu" aria-expanded="false" aria-label="Open menu">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <div id="navMenu" class="flex hidden flex-col absolute top-full inset-x-0 border-b border-line bg-canvas px-4 pt-2 pb-5
+                md:static md:flex md:flex-row md:flex-1 md:items-center md:justify-between md:border-0 md:bg-transparent md:p-0 md:ml-10">
+      <ul class="flex flex-col md:flex-row md:items-center md:gap-7">
+            <li><a href="../../../index.html" class="ar-nav-link block py-2 md:py-0">Home</a></li>
+            <li><a href="../products/products.html" class="ar-nav-link block py-2 md:py-0">Products</a></li>
+            <li><a href="../about/about.html" class="ar-nav-link block py-2 md:py-0">About</a></li>
+            <li><a href="../contact/contact.html" class="ar-nav-link block py-2 md:py-0">Contact</a></li>
+      </ul>
+      <div class="flex flex-col md:flex-row md:items-center gap-3 mt-3 pt-4 border-t border-line md:mt-0 md:pt-0 md:border-0 md:mr-3">
+        <a id="navSignIn" href="../sign in/signin.html" class="ar-nav-link py-2 md:py-0" aria-current="page">Sign In</a>
+        <a id="navSignUp" href="../sign up/signup.html" class="ar-btn ar-btn-primary ar-btn-pill px-5 py-2">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main" class="flex-1 flex items-center justify-center overflow-hidden px-4 py-12 sm:py-16">
+  <div class="relative w-full max-w-md">
+    <div class="absolute -inset-4 sm:-inset-6 -z-10 rounded-[2rem] bg-rose-600/10 blur-3xl" aria-hidden="true"></div>
+    <div class="ar-card p-6 sm:p-10 shadow-2xl shadow-black/10">
+      <div class="mb-8">
+        <p class="ar-eyebrow">Welcome back</p>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight">Sign in</h1>
+        <p class="mt-2 text-sm text-muted">Sign in to your ApexRide account.</p>
+      </div>
+
+      <!-- Error / success message box -->
+      <div id="authError" class="hidden ar-alert ar-alert-error mb-4" role="alert"></div>
+      <div id="authSuccess" class="hidden ar-alert ar-alert-success mb-4" role="status"></div>
+
+      <form id="signinForm" class="space-y-4">
+        <div>
+          <label for="signinEmail" class="ar-label">Email Address</label>
+          <input id="signinEmail" type="email" autocomplete="email" placeholder="you@example.com" required class="ar-input">
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="signinPassword" class="ar-label mb-0">Password</label>
+            <button type="button" id="forgotPasswordBtn" class="ar-link text-xs">Forgot password?</button>
+          </div>
+          <input id="signinPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required class="ar-input">
+        </div>
+        <button type="submit" id="signinSubmitBtn" class="ar-btn ar-btn-primary w-full">Sign In</button>
+      </form>
+
+      <div class="flex items-center gap-3 my-6" aria-hidden="true">
+        <div class="flex-1 h-px bg-line"></div>
+        <span class="text-xs text-muted">OR</span>
+        <div class="flex-1 h-px bg-line"></div>
+      </div>
+
+      <button id="googleSignInBtn" type="button" class="ar-btn ar-btn-ghost w-full">
+        <svg class="h-4 w-4" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.9 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 19.4-8.1 19.4-19.5 0-1.3-.1-2.3-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.6 18.9 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.6 6.1 29.6 4 24 4c-7.5 0-14 4.1-17.7 10.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.3 0 10.1-1.8 13.9-5.1l-6.4-5.2C29.4 35.4 26.8 36 24 36c-5.4 0-9.9-3.1-11.3-7.9l-6.6 5.1C9.9 39.8 16.4 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.9 2.6-2.7 4.8-5.1 6.2l6.4 5.2C39.6 36.7 43.4 30.9 43.4 24c0-1.3-.1-2.3-.4-3.5z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <p class="text-center text-sm text-muted mt-6">
+        Don't have an account?
+        <a href="../sign up/signup.html" class="ar-link">Sign Up</a>
+      </p>
+    </div>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="mt-auto border-t border-line">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
+    <div class="text-center md:text-left">
+      <a href="../../../index.html" class="inline-flex" aria-label="ApexRide home">
+        <img src="../../../assets/logo.svg" alt="" width="128" height="24" class="hidden h-6 w-auto dark:block">
+        <img src="../../../assets/logo-light.svg" alt="" width="128" height="24" class="h-6 w-auto dark:hidden">
+      </a>
+      <p class="mt-1 text-sm text-muted">Car modification parts: engine, exhaust, lighting, body, brakes and suspension.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+        <li><a href="../../../index.html" class="ar-nav-link">Home</a></li>
+        <li><a href="../products/products.html" class="ar-nav-link">Products</a></li>
+        <li><a href="../about/about.html" class="ar-nav-link">About</a></li>
+        <li><a href="../contact/contact.html" class="ar-nav-link">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="pb-8 text-center text-xs text-muted">&copy; 2026 ApexRide. All rights reserved.</p>
+</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="../../../src/constants/firebase-config.js"></script>
+<script src="../../../src/constants/auth-nav.js"></script>
+<script src="../../../src/constants/password-toggle.js"></script>
+<script src="./signin.js"></script>
+<script src="../../../src/constants/themeconstants.js"></script>
+<script src="../../../src/constants/nav-menu.js"></script>
+</body>
+</html>

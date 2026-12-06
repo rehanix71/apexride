@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About | ApexRide</title>
+  <meta name="description" content="About ApexRide, a car modification parts store.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- ApexRide design system: Tailwind + tokens (design-system.js) + components (design-system.css) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../../src/styles/design-system.js"></script>
+  <link rel="stylesheet" href="../../../src/styles/design-system.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+<a href="#main" class="ar-skip">Skip to content</a>
+
+<!-- Navbar -->
+<header class="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-md">
+  <nav aria-label="Main" class="relative max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <a href="../../../index.html" class="flex shrink-0 items-center" aria-label="ApexRide home">
+      <img src="../../../assets/logo.svg" alt="" width="170" height="32" class="hidden h-7 w-auto dark:block">
+      <img src="../../../assets/logo-light.svg" alt="" width="170" height="32" class="h-7 w-auto dark:hidden">
+    </a>
+
+    <div class="flex items-center gap-2 md:order-last">
+      <button id="themeToggleBtn" type="button" class="ar-icon-btn" aria-label="Toggle color theme">
+        <span class="hidden dark:inline"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+        <span class="dark:hidden"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+      </button>
+      <button id="navMenuBtn" type="button" class="ar-icon-btn md:hidden" aria-controls="navMenu" aria-expanded="false" aria-label="Open menu">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <div id="navMenu" class="flex hidden flex-col absolute top-full inset-x-0 border-b border-line bg-canvas px-4 pt-2 pb-5
+                md:static md:flex md:flex-row md:flex-1 md:items-center md:justify-between md:border-0 md:bg-transparent md:p-0 md:ml-10">
+      <ul class="flex flex-col md:flex-row md:items-center md:gap-7">
+            <li><a href="../../../index.html" class="ar-nav-link block py-2 md:py-0">Home</a></li>
+            <li><a href="../products/products.html" class="ar-nav-link block py-2 md:py-0">Products</a></li>
+            <li><a href="../about/about.html" class="ar-nav-link block py-2 md:py-0" aria-current="page">About</a></li>
+            <li><a href="../contact/contact.html" class="ar-nav-link block py-2 md:py-0">Contact</a></li>
+      </ul>
+      <div class="flex flex-col md:flex-row md:items-center gap-3 mt-3 pt-4 border-t border-line md:mt-0 md:pt-0 md:border-0 md:mr-3">
+        <a id="navSignIn" href="../sign in/signin.html" class="ar-nav-link py-2 md:py-0">Sign In</a>
+        <a id="navSignUp" href="../sign up/signup.html" class="ar-btn ar-btn-primary ar-btn-pill px-5 py-2">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-16 sm:pt-20 grid lg:grid-cols-2 gap-12 items-center">
+    <div>
+      <p class="ar-eyebrow">About ApexRide</p>
+      <h1 class="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.05]">Parts for people who love modifying cars.</h1>
+      <p class="mt-5 max-w-xl text-base sm:text-lg text-muted leading-relaxed">
+        ApexRide is a car modification parts store with a wide range of tuning parts and accessories for car enthusiasts.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="../products/products.html" class="ar-btn ar-btn-primary ar-btn-lg">Shop Parts <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+        <a href="../contact/contact.html" class="ar-btn ar-btn-ghost ar-btn-lg">Contact Us</a>
+      </div>
+    </div>
+    <img src="../../../assets/hero.webp" alt="Lowered black Nissan 240SX with bronze wheels parked on gravel under a cloudy sky" width="1600" height="1200" loading="lazy"
+         class="w-full aspect-[4/3] object-cover rounded-2xl border border-line">
+  </section>
+
+  <!-- Pillars -->
+  <section aria-labelledby="pillarsHeading" class="border-t border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <p class="ar-eyebrow">What drives us</p>
+      <h2 id="pillarsHeading" class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight">Mission, offer and vision</h2>
+      <div class="mt-10 grid gap-4 md:grid-cols-3">
+        <div class="ar-card p-6">
+          <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+          <h3 class="mt-5 text-lg font-bold">Our mission</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed">Focus on quality, fair prices, and helping every car enthusiast find the right parts.</p>
+        </div>
+        <div class="ar-card p-6">
+          <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+          <h3 class="mt-5 text-lg font-bold">What we offer</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed">A catalog of performance parts and styling upgrades, with AI search and simple filters.</p>
+        </div>
+        <div class="ar-card p-6">
+          <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span>
+          <h3 class="mt-5 text-lg font-bold">What's next</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed">We plan to add custom build consultations and partnerships with parts brands.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories covered -->
+  <section aria-labelledby="coverHeading" class="border-t border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+      <p class="ar-eyebrow">What we stock</p>
+      <h2 id="coverHeading" class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight">Six part categories</h2>
+      <ul class="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <li class="ar-card flex items-center gap-3 px-4 py-3">
+          <span class="text-accent"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><!-- mdiEngine (MDI) --><path d="M7,4V6H10V8H7L5,10V13H3V10H1V18H3V15H5V18H8L10,20H18V16H20V19H23V9H20V12H18V8H12V6H15V4H7Z"/></svg></span><span class="font-semibold text-sm">Engine</span>
+        </li>
+        <li class="ar-card flex items-center gap-3 px-4 py-3">
+          <span class="text-accent"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><!-- mdiSmoke (MDI) --><path d="M17 19V22H15V19C15 17.9 14.1 17 13 17H10C7.2 17 5 14.8 5 12C5 10.8 5.4 9.8 6.1 8.9C3.8 8.5 2 6.4 2 4C2 3.3 2.2 2.6 2.4 2H4.8C4.3 2.5 4 3.2 4 4C4 5.7 5.3 7 7 7H10V9C8.3 9 7 10.3 7 12S8.3 15 10 15H13C15.2 15 17 16.8 17 19M17.9 8.9C20.2 8.5 22 6.4 22 4C22 3.3 21.8 2.6 21.6 2H19.2C19.7 2.5 20 3.2 20 4C20 5.7 18.7 7 17 7H15.8C15.9 7.3 16 7.6 16 8C16 9.7 14.7 11 13 11V13C15.8 13 18 15.2 18 18V22H20V18C20 15.3 18.5 13 16.2 11.8C17.1 11.1 17.7 10.1 17.9 8.9Z"/></svg></span><span class="font-semibold text-sm">Exhaust</span>
+        </li>
+        <li class="ar-card flex items-center gap-3 px-4 py-3">
+          <span class="text-accent"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><!-- mdiCarLightHigh (MDI) --><path d="M13,4.8C9,4.8 9,19.2 13,19.2C17,19.2 22,16.5 22,12C22,7.5 17,4.8 13,4.8M13.1,17.2C12.7,16.8 12,15 12,12C12,9 12.7,7.2 13.1,6.8C16,6.9 20,8.7 20,12C20,15.3 16,17.1 13.1,17.2M2,5H9.5C9.3,5.4 9,5.8 8.9,6.4C8.8,6.6 8.8,6.8 8.7,7H2V5M8,11H2V9H8.2C8.1,9.6 8.1,10.3 8,11M8.7,17C8.9,17.8 9.2,18.4 9.6,19H2.1V17H8.7M8.2,15H2V13H8C8.1,13.7 8.1,14.4 8.2,15Z"/></svg></span><span class="font-semibold text-sm">Lighting</span>
+        </li>
+        <li class="ar-card flex items-center gap-3 px-4 py-3">
+          <span class="text-accent"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><!-- mdiCarSide (MDI) --><path d="M16,6L19,10H21C22.11,10 23,10.89 23,12V15H21A3,3 0 0,1 18,18A3,3 0 0,1 15,15H9A3,3 0 0,1 6,18A3,3 0 0,1 3,15H1V12C1,10.89 1.89,10 3,10L6,6H16M10.5,7.5H6.75L4.86,10H10.5V7.5M12,7.5V10H17.14L15.25,7.5H12M6,13.5A1.5,1.5 0 0,0 4.5,15A1.5,1.5 0 0,0 6,16.5A1.5,1.5 0 0,0 7.5,15A1.5,1.5 0 0,0 6,13.5M18,13.5A1.5,1.5 0 0,0 16.5,15A1.5,1.5 0 0,0 18,16.5A1.5,1.5 0 0,0 19.5,15A1.5,1.5 0 0,0 18,13.5Z"/></svg></span><span class="font-semibold text-sm">Body</span>
+        </li>
+        <li class="ar-card flex items-center gap-3 px-4 py-3">
+          <span class="text-accent"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><!-- mdiCarBrakeAbs (MDI) --><path d="M24,12C24,15.31 22.66,18.31 20.5,20.5L19.42,19.42C21.32,17.5 22.5,14.9 22.5,12C22.5,9.11 21.32,6.5 19.42,4.58L20.5,3.5C22.66,5.69 24,8.69 24,12M20,9.6V8H16.8C15.92,8 15.2,8.72 15.2,9.6V11.2A1.6,1.6 0 0,0 16.8,12.8H18.4V14.4H15.2V16H18.4C19.28,16 20,15.28 20,14.4V12.8A1.6,1.6 0 0,0 18.4,11.2H16.8V9.6H20M8.42,6C9.47,5.37 10.69,5 12,5C13.31,5 14.53,5.37 15.58,6H18.69C17.05,4.16 14.66,3 12,3C9.34,3 6.95,4.16 5.31,6H8.42M13.2,12C13.84,12 14.4,12.56 14.4,13.2V14.4A1.6,1.6 0 0,1 12.8,16H9.6V8H12.8A1.6,1.6 0 0,1 14.4,9.6V10.8C14.4,11.44 13.84,12 13.2,12M12.8,12.8H11.2V14.4H12.8V12.8M12.8,9.6H11.2V11.2H12.8V9.6M4.58,4.58L3.5,3.5C1.34,5.69 0,8.69 0,12C0,15.31 1.34,18.31 3.5,20.5L4.58,19.42C2.68,17.5 1.5,14.9 1.5,12C1.5,9.11 2.68,6.5 4.58,4.58M7.2,16V12.8H5.6V16H4V9.6A1.6,1.6 0 0,1 5.6,8H7.2C8.08,8 8.8,8.72 8.8,9.6V16H7.2M7.2,11.2V9.6H5.6V11.2H7.2M15.58,18C14.53,18.63 13.31,19 12,19C10.69,19 9.47,18.63 8.42,18H5.31C6.95,19.84 9.34,21 12,21C14.66,21 17.05,19.84 18.69,18H15.58Z"/></svg></span><span class="font-semibold text-sm">Brakes</span>
+        </li>
+        <li class="ar-card flex items-center gap-3 px-4 py-3">
+          <span class="text-accent"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><!-- tabler car-suspension --><path d="M12 22a3 3 0 1 1 0 -6a3 3 0 0 1 0 6" /><path d="M12 16v-12" /><path d="M13 2h-2v2h2v-2" /><path d="M9 11l6 -1" /><path d="M9 14l6 -1" /><path d="M9 8l6 -1" /></svg></span><span class="font-semibold text-sm">Suspension</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section aria-labelledby="teamHeading" class="border-t border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <p class="ar-eyebrow">The people</p>
+      <h2 id="teamHeading" class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight">Our team</h2>
+      <ul class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <li class="ar-card p-5 text-center">
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/15 text-accent font-bold" aria-hidden="true">R</span>
+          <p class="mt-3 font-semibold text-sm">Rehan</p>
+        </li>
+        <li class="ar-card p-5 text-center">
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/15 text-accent font-bold" aria-hidden="true">H</span>
+          <p class="mt-3 font-semibold text-sm">Huraira</p>
+        </li>
+        <li class="ar-card p-5 text-center">
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/15 text-accent font-bold" aria-hidden="true">CA</span>
+          <p class="mt-3 font-semibold text-sm">Ch. Ahmad</p>
+        </li>
+        <li class="ar-card p-5 text-center">
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/15 text-accent font-bold" aria-hidden="true">F</span>
+          <p class="mt-3 font-semibold text-sm">Faizan</p>
+        </li>
+        <li class="ar-card p-5 text-center">
+          <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/15 text-accent font-bold" aria-hidden="true">MA</span>
+          <p class="mt-3 font-semibold text-sm">Malik Ahmad</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="mt-auto border-t border-line">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
+    <div class="text-center md:text-left">
+      <a href="../../../index.html" class="inline-flex" aria-label="ApexRide home">
+        <img src="../../../assets/logo.svg" alt="" width="128" height="24" class="hidden h-6 w-auto dark:block">
+        <img src="../../../assets/logo-light.svg" alt="" width="128" height="24" class="h-6 w-auto dark:hidden">
+      </a>
+      <p class="mt-1 text-sm text-muted">Car modification parts: engine, exhaust, lighting, body, brakes and suspension.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+        <li><a href="../../../index.html" class="ar-nav-link">Home</a></li>
+        <li><a href="../products/products.html" class="ar-nav-link">Products</a></li>
+        <li><a href="../about/about.html" class="ar-nav-link">About</a></li>
+        <li><a href="../contact/contact.html" class="ar-nav-link">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="pb-8 text-center text-xs text-muted">&copy; 2026 ApexRide. All rights reserved.</p>
+</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="../../../src/constants/firebase-config.js"></script>
+<script src="../../../src/constants/auth-nav.js"></script>
+<script src="../../../src/constants/themeconstants.js"></script>
+<script src="../../../src/constants/nav-menu.js"></script>
+</body>
+</html>

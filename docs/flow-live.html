@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexRide Flow Live: how the code works</title>
+  <meta name="description" content="Animated, step-by-step diagrams of how the ApexRide code works.">
+  <!-- Favicon inlined as a data URI so the page loads no other file -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230D0F12'/%3E%3Cpolygon points='20,4 38,36 29,36 20,19 11,36 2,36' fill='%23e11d48'/%3E%3Crect x='14' y='29' width='12' height='3.5' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+  <style>
+    /* =====================================================================
+       All CSS for this page. No Tailwind, no web fonts, no other files:
+       the page works offline when opened straight from disk (file://).
+       Class names below follow Tailwind's names, so the markup reads the same.
+       ===================================================================== */
+
+    /* ---- Colours (same dark rose look as the site) ---- */
+    :root {
+      color-scheme: dark;
+      --canvas: #0D0F12;      /* page background */
+      --card: #18181b;        /* zinc-900 */
+      --line: rgb(255 255 255 / .1);
+      --zinc-300: #d4d4d8;
+      --zinc-400: #a1a1aa;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* ---- Small reset (what Tailwind's "preflight" used to do) ---- */
+    *, *::before, *::after { box-sizing: border-box; border: 0 solid var(--line); }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--canvas); color: #fff;
+           font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+           -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p, ol { margin: 0; }
+    h1, h2, h3 { font-size: inherit; font-weight: inherit; }
+    ol { list-style: none; padding: 0; }
+    a { color: inherit; text-decoration: inherit; }
+    button { font: inherit; color: inherit; background: transparent; margin: 0; padding: 0; cursor: pointer; line-height: inherit; }
+    button:disabled { cursor: default; }
+    code { font-family: var(--mono); }
+    svg { display: block; }
+    [hidden], .hidden { display: none !important; }
+    :focus-visible { outline: 2px solid var(--rose-500); outline-offset: 2px; }
+
+    /* ---- Layout utilities ---- */
+    .block { display: block; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: .375rem; }
+    .gap-2 { gap: .5rem; }
+    .gap-2\.5 { gap: .625rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-1 > * + * { margin-top: .25rem; }
+    .space-y-3 > * + * { margin-top: .75rem; }
+    .min-h-screen { min-height: 100vh; }
+    .min-w-0 { min-width: 0; }
+    .w-full { width: 100%; }
+    .h-4 { height: 1rem; } .w-4 { width: 1rem; }
+    .h-7 { height: 1.75rem; } .w-7 { width: 1.75rem; }
+    .h-16 { height: 4rem; }
+    .max-w-7xl { max-width: 80rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .overflow-x-auto { overflow-x: auto; }
+    .diagram-min { min-width: 760px; }          /* diagram scrolls sideways on phones */
+
+    /* ---- Spacing ---- */
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .-mx-4 { margin-left: -1rem; margin-right: -1rem; }
+    .ml-auto { margin-left: auto; }
+    .mt-2 { margin-top: .5rem; } .mt-3 { margin-top: .75rem; } .mt-4 { margin-top: 1rem; }
+    .mt-6 { margin-top: 1.5rem; } .mt-8 { margin-top: 2rem; }
+    .mb-1\.5 { margin-bottom: .375rem; }
+    .p-4 { padding: 1rem; } .p-5 { padding: 1.25rem; }
+    .px-3 { padding-left: .75rem; padding-right: .75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-1\.5 { padding-top: .375rem; padding-bottom: .375rem; }
+    .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+    .pb-1 { padding-bottom: .25rem; }
+
+    /* ---- Borders and backgrounds ---- */
+    .border { border-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-line { border-color: var(--line); }
+    .border-transparent { border-color: transparent; }
+    .rounded-lg { border-radius: .5rem; }
+    .rounded-xl { border-radius: .75rem; }
+    .bg-canvas { background: var(--canvas); }
+
+    /* ---- Text ---- */
+    .text-xs { font-size: .75rem; line-height: 1rem; }
+    .text-sm { font-size: .875rem; line-height: 1.25rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .text-left { text-align: left; }
+    .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; } .font-black { font-weight: 900; }
+    .tracking-tight { letter-spacing: -.025em; }
+    .tracking-logo { letter-spacing: .12em; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-white { color: #fff; }
+    .text-zinc-300 { color: var(--zinc-300); }
+    .text-zinc-400 { color: var(--zinc-400); }
+    .text-rose-500 { color: var(--rose-500); }
+    .hover\:text-white:hover { color: #fff; }
+
+    /* ---- Responsive (same breakpoints as Tailwind: sm 640px, lg 1024px) ---- */
+    @media (min-width: 640px) {
+      .sm\:mx-0 { margin-left: 0; margin-right: 0; }
+      .sm\:px-0 { padding-left: 0; padding-right: 0; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    }
+    @media (min-width: 1024px) {
+      .layout-split { grid-template-columns: minmax(0, 1fr) 360px; }
+    }
+
+    /* ---- Components ---- */
+    .eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--rose-500); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .55rem 1rem; border-radius: .75rem;
+           font-size: .875rem; line-height: 1.25rem; font-weight: 600; border: 1px solid var(--line); color: #fff;
+           transition: background-color .15s, border-color .15s; }
+    .btn:hover:not(:disabled) { background: rgb(255 255 255 / .06); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-primary { background: var(--rose-600); border-color: var(--rose-600); }
+    .btn-primary:hover:not(:disabled) { background: var(--rose-700); }
+    .tab { padding: .5rem .9rem; border-radius: 9999px; font-size: .875rem; line-height: 1.25rem; font-weight: 600; color: var(--zinc-400);
+           border: 1px solid transparent; white-space: nowrap; }
+    .tab:hover { color: #fff; }
+    .tab[aria-selected="true"] { color: #fff; background: rgb(244 63 94 / .12); border-color: rgb(244 63 94 / .45); }
+    .chip { display: inline-block; font-family: var(--mono); font-size: .75rem; padding: .2rem .5rem;
+            border-radius: .5rem; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .08); color: #e4e4e7; word-break: break-all; }
+    .chip-file { color: #fda4af; border-color: rgb(244 63 94 / .3); background: rgb(244 63 94 / .08); }
+    .steps button[aria-current="step"] { color: #fff; background: rgb(244 63 94 / .12); border-color: rgb(244 63 94 / .45); }
+
+    /* ---- Diagram ---- */
+    .node rect { fill: var(--card); stroke: rgb(255 255 255 / .14); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+    .node .t { fill: #fff; font-size: 15px; font-weight: 700; }
+    .node .s { fill: var(--zinc-400); font-size: 12px; }
+    .node.done rect { stroke: rgb(244 63 94 / .5); }
+    .node.active rect { fill: rgb(225 29 72 / .16); stroke: var(--rose-500); stroke-width: 2.5; }
+    .node.active { filter: drop-shadow(0 0 10px rgb(244 63 94 / .45)); }
+    .edge { stroke: rgb(255 255 255 / .16); stroke-width: 1.6; fill: none; transition: stroke .3s; }
+    .edge.done { stroke: rgb(244 63 94 / .45); }
+    .edge.active { stroke: var(--rose-500); stroke-width: 2.4; }
+
+    /* ---- Reduced motion: no transitions (the script also skips the moving dot) ---- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+<header class="border-b border-line">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <a href="../index.html" class="flex items-center gap-2.5" aria-label="Back to the ApexRide site">
+      <svg viewBox="0 0 40 40" class="h-7 w-7" aria-hidden="true"><polygon points="20,4 38,36 29,36 20,19 11,36 2,36" fill="#e11d48"/><rect x="14" y="29" width="12" height="3.5" rx="1" fill="#fff"/></svg>
+      <span class="font-black tracking-logo">APEX<span class="text-rose-500">RIDE</span></span>
+    </a>
+    <a href="../FLOW.md" class="text-sm text-zinc-400 hover:text-white">Static diagrams (FLOW.md)</a>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+  <p class="eyebrow">Flow Live</p>
+  <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight">How the ApexRide code works</h1>
+  <p class="mt-3 max-w-2xl text-zinc-400">Pick a flow, then press <strong class="text-white">Play</strong> or <strong class="text-white">Next</strong>. Each step lights up, and the panel names the real file and code.</p>
+
+  <!-- Tabs -->
+  <div class="mt-8 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+    <div role="tablist" aria-label="Flows" id="tabs" class="flex gap-2 pb-1"></div>
+  </div>
+
+  <div class="mt-6 grid gap-4 layout-split">
+    <!-- Diagram -->
+    <section class="card min-w-0 p-4 sm:p-5" id="diagramPanel" role="tabpanel">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btnPlay" class="btn btn-primary">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</button>
+        <button type="button" id="btnPause" class="btn" disabled>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>Pause</button>
+        <button type="button" id="btnBack" class="btn" aria-label="Previous step">&larr; Back</button>
+        <button type="button" id="btnNext" class="btn" aria-label="Next step">Next &rarr;</button>
+        <button type="button" id="btnReset" class="btn">Reset</button>
+        <span id="counter" class="ml-auto text-sm text-zinc-400" aria-hidden="true"></span>
+      </div>
+      <p id="motionNote" class="hidden mt-3 text-xs text-zinc-400">Reduced motion is on: steps change without the moving dot.</p>
+      <div class="mt-3 overflow-x-auto rounded-xl border border-line bg-canvas">
+        <svg id="diagram" class="block w-full diagram-min" role="img" aria-labelledby="diagramTitle"></svg>
+      </div>
+    </section>
+
+    <!-- Side panel -->
+    <aside class="card p-5 sm:p-6 flex flex-col">
+      <div aria-live="polite" id="explain">
+        <p class="eyebrow" id="stepLabel"></p>
+        <h2 class="mt-2 text-2xl font-bold tracking-tight" id="stepTitle"></h2>
+        <p class="mt-2 text-sm text-zinc-300 leading-relaxed" id="stepBody"></p>
+      </div>
+      <div class="mt-4 space-y-3" id="stepRefs"></div>
+      <h3 class="mt-6 text-xs font-semibold text-zinc-400">All steps</h3>
+      <ol class="steps mt-2 space-y-1 text-sm" id="stepList"></ol>
+    </aside>
+  </div>
+</main>
+
+<!--
+  Flow data. Every "files" path is relative to the project root and every "code" entry
+  is a name or snippet that appears in at least one of that step's files
+  (checked by a script before publishing).
+-->
+<script type="application/json" id="flow-data">
+{
+  "flows": [
+    {
+      "id": "pageload",
+      "label": "Page load",
+      "intro": "What happens on every page, from opening it to the navbar being ready. The theme is set before the page is drawn, so there is no white flash.",
+      "height": 540,
+      "nodes": [
+        {"id": "browser", "x": 30, "y": 40, "t": "Browser opens page", "s": "any of the 6 pages"},
+        {"id": "tw", "x": 280, "y": 40, "t": "Tailwind CDN", "s": "class names become CSS"},
+        {"id": "ds", "x": 530, "y": 40, "t": "design-system.js", "s": "saved theme + tokens"},
+        {"id": "css", "x": 775, "y": 40, "t": "design-system.css", "s": "colours + components"},
+        {"id": "fb", "x": 775, "y": 240, "t": "firebase-config.js", "s": "initializeApp, auth"},
+        {"id": "an", "x": 530, "y": 240, "t": "auth-nav.js", "s": "onAuthStateChanged"},
+        {"id": "th", "x": 280, "y": 240, "t": "themeconstants.js", "s": "theme button"},
+        {"id": "nm", "x": 30, "y": 240, "t": "nav-menu.js", "s": "mobile menu button"},
+        {"id": "pg", "x": 30, "y": 430, "t": "Page scripts", "s": "products, sign in, sign up"}
+      ],
+      "steps": [
+        {"node": "browser", "title": "The browser opens a page",
+         "body": "Every page (Home, Products, About, Contact, Sign In, Sign Up) has the same head section. The browser reads it from top to bottom.",
+         "files": ["index.html", "src/pages/products/products.html"], "code": ["<head>"]},
+        {"edge": ["browser", "tw"], "title": "Tailwind loads",
+         "body": "The Tailwind CDN script loads first. It turns class names like bg-card or md:flex into real CSS while the page runs.",
+         "files": ["index.html"], "code": ["https://cdn.tailwindcss.com"]},
+        {"edge": ["tw", "ds"], "title": "The theme is chosen before drawing",
+         "body": "design-system.js reads the saved theme. If it is not 'light', the dark class stays on the html tag, so dark is the default. Then it gives Tailwind the colour tokens (canvas, card, fg, muted, accent, line).",
+         "files": ["src/styles/design-system.js"], "code": ["localStorage.getItem('theme')", "classList.toggle('dark'", "window.tailwind.config"]},
+        {"edge": ["ds", "css"], "title": "Colours and components",
+         "body": "design-system.css holds the real colour values as CSS variables, once for light and once for dark (html.dark). It also styles cards, buttons, inputs, chips, and turns hover motion off for reduced-motion users.",
+         "files": ["src/styles/design-system.css"], "code": ["--ar-canvas", "html.dark", ".ar-btn-primary", "prefers-reduced-motion"]},
+        {"edge": ["css", "fb"], "title": "Firebase starts",
+         "body": "At the bottom of the page, the Firebase scripts load. firebase-config.js starts Firebase and creates two shared objects: auth (login) and googleProvider (Google sign-in).",
+         "files": ["src/constants/firebase-config.js"], "code": ["firebase.initializeApp(firebaseConfig)", "const auth = firebase.auth()", "new firebase.auth.GoogleAuthProvider()"]},
+        {"edge": ["fb", "an"], "title": "The navbar checks who is logged in",
+         "body": "auth-nav.js asks Firebase to tell it whenever the login state changes. Logged in: the Sign In link shows 'Hi, name' and Sign Up becomes Logout. Logged out: the normal links come back.",
+         "files": ["src/constants/auth-nav.js"], "code": ["auth.onAuthStateChanged", "navSignIn", "navSignUp"]},
+        {"edge": ["an", "th"], "title": "The theme button is wired",
+         "body": "themeconstants.js finds the theme button. A click adds or removes the dark class on the html tag, saves the choice, and updates the button label for screen readers.",
+         "files": ["src/constants/themeconstants.js"], "code": ["init", "updateButton", "themeToggleBtn", "localStorage.setItem('theme'"]},
+        {"edge": ["th", "nm"], "title": "The mobile menu is wired",
+         "body": "nav-menu.js connects the menu button. setOpen shows or hides the menu and sets aria-expanded. Escape closes it, and so does making the window desktop-wide (matchMedia).",
+         "files": ["src/constants/nav-menu.js"], "code": ["setOpen", "navMenuBtn", "aria-expanded", "matchMedia"]},
+        {"edge": ["nm", "pg"], "title": "Page scripts run last",
+         "body": "Some pages load extra scripts at the end: Products loads products-logic.js (as a module) and ai-search.js. Sign In and Sign Up load signin.js and signup.js.",
+         "files": ["src/pages/products/products-logic.js", "src/pages/products/ai-search.js", "src/pages/sign in/signin.js", "src/pages/sign up/signup.js"], "code": []}
+      ]
+    },
+    {
+      "id": "auth",
+      "label": "Sign up, sign in, logout",
+      "intro": "How Firebase Authentication handles creating an account, signing in with email or Google, resetting a password, and logging out.",
+      "height": 600,
+      "nodes": [
+        {"id": "user", "x": 20, "y": 260, "t": "User", "s": "signin.html / signup.html"},
+        {"id": "su", "x": 275, "y": 30, "t": "signup.js", "s": "Create Account form"},
+        {"id": "si", "x": 275, "y": 175, "t": "signin.js", "s": "Sign In form"},
+        {"id": "gg", "x": 275, "y": 320, "t": "Google button", "s": "signInWithPopup"},
+        {"id": "fp", "x": 275, "y": 465, "t": "Forgot password?", "s": "sendPasswordResetEmail"},
+        {"id": "fa", "x": 530, "y": 245, "t": "Firebase Auth", "s": "Google cloud service"},
+        {"id": "ok", "x": 780, "y": 60, "t": "Go to Home", "s": "index.html"},
+        {"id": "er", "x": 530, "y": 465, "t": "Friendly error", "s": "authError box"},
+        {"id": "an", "x": 780, "y": 260, "t": "auth-nav.js", "s": "Hi, name + Logout"},
+        {"id": "lo", "x": 780, "y": 465, "t": "Logout", "s": "signOut + reload"}
+      ],
+      "steps": [
+        {"node": "user", "title": "The user opens a form",
+         "body": "Sign Up asks for name, email, password and confirm password. Sign In asks for email and password. Both pages also have a Google button.",
+         "files": ["src/pages/sign up/signup.html", "src/pages/sign in/signin.html"], "code": ["signupForm", "signinForm"]},
+        {"edge": ["user", "su"], "title": "Sign up: the form is checked",
+         "body": "On submit, signup.js stops the page from reloading and hides old errors. If the passwords don't match or are shorter than 8 characters, it shows an error and stops.",
+         "files": ["src/pages/sign up/signup.js"], "code": ["e.preventDefault()", "hideError", "password !== confirmPassword", "password.length < 8", "showError"]},
+        {"edge": ["su", "fa"], "title": "Sign up: Firebase creates the account",
+         "body": "signup.js asks Firebase to create the user, then saves the name as the display name so the navbar can say 'Hi, name'.",
+         "files": ["src/pages/sign up/signup.js"], "code": ["auth.createUserWithEmailAndPassword", "updateProfile({ displayName: name })"]},
+        {"edge": ["fa", "ok"], "title": "Success: go to Home",
+         "body": "When Firebase says yes, the page sends the user to the Home page.",
+         "files": ["src/pages/sign up/signup.js", "src/pages/sign in/signin.js"], "code": ["window.location.href = '../../../index.html'"]},
+        {"edge": ["user", "si"], "title": "Sign in with email",
+         "body": "On submit, signin.js disables the button (\"Signing In...\") and sends the email and password to Firebase.",
+         "files": ["src/pages/sign in/signin.js"], "code": ["Signing In...", "auth.signInWithEmailAndPassword"]},
+        {"edge": ["si", "fa"], "title": "Firebase checks the password",
+         "body": "Firebase answers with success, or with an error code such as auth/invalid-credential (wrong email or password).",
+         "files": ["src/pages/sign in/signin.js"], "code": ["auth.signInWithEmailAndPassword(email, password)"]},
+        {"edge": ["fa", "er"], "title": "Errors become friendly messages",
+         "body": "friendlyError turns Firebase error codes into plain English, and showError puts the message in the red authError box. The submit button is enabled again.",
+         "files": ["src/pages/sign in/signin.js", "src/pages/sign up/signup.js"], "code": ["friendlyError", "showError", "auth/invalid-credential", "auth/email-already-in-use"]},
+        {"edge": ["user", "gg"], "title": "Sign in with Google",
+         "body": "Both pages have a Google button. It opens Google's sign-in popup using the googleProvider object made in firebase-config.js.",
+         "files": ["src/pages/sign in/signin.js", "src/pages/sign up/signup.js"], "code": ["googleSignInBtn", "googleSignUpBtn", "auth.signInWithPopup(googleProvider)"]},
+        {"edge": ["gg", "fa"], "title": "Google hands the user to Firebase",
+         "body": "After the user picks a Google account, Firebase signs them in. Success goes to Home; closing the popup shows 'Google sign-in was cancelled.'",
+         "files": ["src/constants/firebase-config.js", "src/pages/sign in/signin.js"], "code": ["new firebase.auth.GoogleAuthProvider()", "auth/popup-closed-by-user"]},
+        {"edge": ["user", "fp"], "title": "Forgot password",
+         "body": "The Forgot password? button needs the email field filled in first. If it is empty, the user sees a message asking for it.",
+         "files": ["src/pages/sign in/signin.js"], "code": ["forgotPasswordBtn", "Please enter your email address first"]},
+        {"edge": ["fp", "fa"], "title": "Firebase sends the reset email",
+         "body": "signin.js asks Firebase to email a reset link, then shows a green success message with showSuccess.",
+         "files": ["src/pages/sign in/signin.js"], "code": ["auth.sendPasswordResetEmail(email)", "showSuccess"]},
+        {"edge": ["ok", "an"], "title": "The navbar shows who is logged in",
+         "body": "On every page, auth-nav.js hears the login change. It shows 'Hi, name' (from displayName, or the start of the email) and turns Sign Up into Logout.",
+         "files": ["src/constants/auth-nav.js"], "code": ["auth.onAuthStateChanged", "user.displayName", "Hi, ${displayName}", "is-static"]},
+        {"edge": ["an", "lo"], "title": "Logout",
+         "body": "Clicking Logout signs the user out of Firebase and reloads the page.",
+         "files": ["src/constants/auth-nav.js"], "code": ["auth.signOut()", "window.location.reload()"]},
+        {"edge": ["lo", "an"], "title": "Back to logged out",
+         "body": "After the reload, Firebase reports no user. auth-nav.js puts back the Sign In and Sign Up links, using the links it saved earlier.",
+         "files": ["src/constants/auth-nav.js"], "code": ["dataset.originalHref", "signInLink.textContent = 'Sign In'"]}
+      ]
+    },
+    {
+      "id": "products",
+      "label": "Products",
+      "intro": "How the Products page loads, filters, sorts and draws the parts, and how add, edit and delete work. Everything runs in products-logic.js.",
+      "height": 660,
+      "nodes": [
+        {"id": "inputs", "x": 20, "y": 150, "t": "Filter inputs", "s": "oninput / onchange"},
+        {"id": "add", "x": 20, "y": 290, "t": "Add product", "s": "openAddModal"},
+        {"id": "edit", "x": 20, "y": 430, "t": "Edit product", "s": "openEditModal"},
+        {"id": "del", "x": 20, "y": 570, "t": "Delete product", "s": "deleteProduct"},
+        {"id": "load", "x": 280, "y": 30, "t": "Script loads", "s": "let products = [ 35 ]"},
+        {"id": "url", "x": 530, "y": 30, "t": "?category= link", "s": "URLSearchParams"},
+        {"id": "apply", "x": 280, "y": 250, "t": "applyFilters()", "s": "reads the 5 filters"},
+        {"id": "filter", "x": 530, "y": 250, "t": "filter()", "s": "text, category, price..."},
+        {"id": "sort", "x": 775, "y": 250, "t": "sort()", "s": "price or rating"},
+        {"id": "chips", "x": 775, "y": 450, "t": "syncCategoryChips()", "s": "aria-pressed"},
+        {"id": "render", "x": 530, "y": 450, "t": "renderProducts()", "s": "map to cards, innerHTML"},
+        {"id": "stats", "x": 280, "y": 450, "t": "updateStats()", "s": "reduce to averages"}
+      ],
+      "steps": [
+        {"node": "load", "title": "The product list loads",
+         "body": "products-logic.js starts with an array of 35 product objects (id, name, category, price, rating, description). This list lives only in memory.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["let products = ["]},
+        {"edge": ["load", "url"], "title": "Read the category from the link",
+         "body": "Home page photo cards link to products.html?category=Engine (and so on). If the category is a valid option, it is put into the Category dropdown.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["URLSearchParams", "urlCategory", "categorySelect.value = urlCategory"]},
+        {"edge": ["url", "apply"], "title": "First render",
+         "body": "The last line of the file calls window.applyFilters() once, so the grid is drawn when the page opens.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["// Initial Render", "window.applyFilters();"]},
+        {"edge": ["apply", "filter"], "title": "Filter the list",
+         "body": "applyFilters reads the search box, category, max price, min rating and sort. filter() keeps products whose name or description matches and that pass the category, price and rating checks.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["window.applyFilters = ()", "products.filter", "matchesSearch", "matchesCategory", "matchesPrice", "matchesRating"]},
+        {"edge": ["filter", "sort"], "title": "Sort the results",
+         "body": "Depending on the Sort By choice, the results are sorted by price (low to high or high to low) or by rating. 'Default' keeps the original order.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["priceLowHigh", "priceHighLow", "ratingHighLow", "filteredData.sort"]},
+        {"edge": ["sort", "chips"], "title": "Highlight the category button",
+         "body": "syncCategoryChips marks the matching quick-category photo button as pressed (aria-pressed), so the buttons always agree with the dropdown, even after an AI search.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["syncCategoryChips", "aria-pressed", "data-category-chip"]},
+        {"edge": ["chips", "render"], "title": "Draw the product cards",
+         "body": "renderProducts builds one card per product with map() and template strings. Names and descriptions go through escapeHtml first. No results shows the empty message instead.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["renderProducts", "data.map", "escapeHtml", "grid.innerHTML", "emptyState"]},
+        {"edge": ["render", "stats"], "title": "Update the stats",
+         "body": "updateStats uses reduce() to work out the average price and average rating of what is shown, and shows the count.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["updateStats", "data.reduce", "data.every", "statAvgPrice"]},
+        {"edge": ["inputs", "apply"], "title": "Changing a filter runs it again",
+         "body": "Every filter in products.html has oninput or onchange that calls window.applyFilters(). Clicking a quick category button sets the dropdown and calls it too.",
+         "files": ["src/pages/products/products.html", "src/pages/products/products-logic.js"], "code": ["oninput=\"window.applyFilters()\"", "onchange=\"window.applyFilters()\"", "chip.dataset.categoryChip"]},
+        {"edge": ["add", "apply"], "title": "Add a product",
+         "body": "openAddModal clears the form, shows the pop-up and focuses the name field. On submit, a random PRD-xxx ID is picked until no product uses it, the product is pushed into the array, and the grid is drawn again. Escape closes the pop-up.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["window.openAddModal", "products.some(p => p.id === newId)", "products.push(newProduct)", "e.key === 'Escape'"]},
+        {"edge": ["edit", "apply"], "title": "Edit a product",
+         "body": "openEditModal(id) finds the product with find() and fills the edit form. On submit, map() rebuilds the array, using the spread operator to copy the old product and replace the edited fields.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["window.openEditModal", "products.find", "products.map", "...p"]},
+        {"edge": ["del", "apply"], "title": "Delete a product",
+         "body": "deleteProduct(id) asks 'Are you sure?' with confirm(). If yes, filter() removes that product and the grid is drawn again. Reloading the page brings it back, because nothing is saved.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["window.deleteProduct", "confirm(", "products.filter(p => p.id !== id)"]}
+      ]
+    },
+    {
+      "id": "ai",
+      "label": "AI search",
+      "intro": "How a plain-English request travels from the browser to the Vercel function, to Groq, and back as filters.",
+      "height": 540,
+      "nodes": [
+        {"id": "user", "x": 20, "y": 235, "t": "User", "s": "types a request"},
+        {"id": "handle", "x": 260, "y": 40, "t": "handleAiSearch()", "s": "ai-search.js"},
+        {"id": "interp", "x": 520, "y": 40, "t": "interpretQuery()", "s": "POST /api/ai-search"},
+        {"id": "handler", "x": 775, "y": 40, "t": "handler()", "s": "api/ai-search.js (Vercel)"},
+        {"id": "groq", "x": 775, "y": 235, "t": "Groq API", "s": "llama-3.3-70b-versatile"},
+        {"id": "parse", "x": 775, "y": 430, "t": "JSON.parse(raw)", "s": "res.status(200).json"},
+        {"id": "applyAi", "x": 520, "y": 430, "t": "applyAiFilters()", "s": "fills the 5 filters"},
+        {"id": "apply", "x": 260, "y": 430, "t": "applyFilters()", "s": "products-logic.js"},
+        {"id": "status", "x": 260, "y": 235, "t": "showStatus()", "s": "message under the box"}
+      ],
+      "steps": [
+        {"node": "user", "title": "The user asks in plain English",
+         "body": "The user types something like 'cheap engine parts under $200 with good rating' and clicks Ask AI or presses Enter.",
+         "files": ["src/pages/products/products.html", "src/pages/products/ai-search.js"], "code": ["aiSearchInput", "aiSearchBtn"]},
+        {"edge": ["user", "handle"], "title": "handleAiSearch starts",
+         "body": "The click (or Enter key) runs handleAiSearch. It trims the text, stops if it is empty, disables the button and changes its label to 'Thinking...'.",
+         "files": ["src/pages/products/ai-search.js"], "code": ["handleAiSearch", "e.key === 'Enter'", "btn.disabled = true", "Thinking..."]},
+        {"edge": ["handle", "interp"], "title": "Send the request",
+         "body": "It shows 'Interpreting your request...' and calls interpretQuery, which POSTs the text as JSON to the site's own /api/ai-search address.",
+         "files": ["src/pages/products/ai-search.js"], "code": ["Interpreting your request", "interpretQuery", "fetch(\"/api/ai-search\""]},
+        {"edge": ["interp", "handler"], "title": "The Vercel function checks it",
+         "body": "On Vercel, api/ai-search.js runs handler. It only accepts POST (405 otherwise) and needs a query (400 otherwise). Then it builds a system prompt listing the valid categories.",
+         "files": ["api/ai-search.js"], "code": ["export default async function handler", "Method not allowed", "Missing query", "SYSTEM_PROMPT", "VALID_CATEGORIES"]},
+        {"edge": ["handler", "groq"], "title": "Ask Groq",
+         "body": "The function calls Groq's chat API with the secret key from the server's environment. temperature 0 and response_format json_object make the model answer with plain JSON only.",
+         "files": ["api/ai-search.js"], "code": ["https://api.groq.com/openai/v1/chat/completions", "process.env.GROQ_API_KEY", "llama-3.3-70b-versatile", "temperature: 0", "response_format"]},
+        {"edge": ["groq", "parse"], "title": "Read the answer",
+         "body": "The model's text is in choices[0].message.content. The function turns it into an object with JSON.parse and sends it back with status 200. Any problem is sent back as an error message.",
+         "files": ["api/ai-search.js"], "code": ["data.choices?.[0]?.message?.content", "JSON.parse(raw)", "res.status(200).json"]},
+        {"edge": ["parse", "interp"], "title": "The browser gets the filters",
+         "body": "interpretQuery reads the JSON. If the server answered with an error, it throws, so the error path runs instead.",
+         "files": ["src/pages/products/ai-search.js"], "code": ["await response.json()", "if (!response.ok)"]},
+        {"edge": ["interp", "applyAi"], "title": "Fill in the filters",
+         "body": "applyAiFilters puts the values into the five filters. It keeps only valid categories and sorts, and rounds the rating to the nearest option (0, 2, 3 or 4).",
+         "files": ["src/pages/products/ai-search.js"], "code": ["applyAiFilters", "VALID_CATEGORIES", "closestRating", "validSorts"]},
+        {"edge": ["applyAi", "apply"], "title": "Run the normal filters",
+         "body": "applyAiFilters then calls window.applyFilters(), the same function the filter boxes use. The grid, stats and category buttons update.",
+         "files": ["src/pages/products/ai-search.js", "src/pages/products/products-logic.js"], "code": ["window.applyFilters()"]},
+        {"edge": ["apply", "status"], "title": "Tell the user what happened",
+         "body": "showStatus writes a summary such as 'Showing products in Engine, under $200, rated 4+.' Finally the button is enabled again with its old label.",
+         "files": ["src/pages/products/ai-search.js"], "code": ["showStatus", "Showing products", "btn.disabled = false"]},
+        {"node": "status", "title": "If something fails",
+         "body": "Any error (no server, Groq error, bad JSON) is caught. The user sees \"Couldn't process that request\" with the reason, in red.",
+         "files": ["src/pages/products/ai-search.js"], "code": ["catch (err)", "Couldn't process that request", "showStatus(`"]}
+      ]
+    },
+    {
+      "id": "files",
+      "label": "File map",
+      "intro": "Which file does what. Pages on the left, shared files in the middle, page scripts next, the server function and assets on the right.",
+      "height": 600,
+      "nodes": [
+        {"id": "idx", "x": 20, "y": 20, "t": "index.html", "s": "every page loads shared"},
+        {"id": "prd", "x": 20, "y": 135, "t": "products.html", "s": "catalog page"},
+        {"id": "sin", "x": 20, "y": 250, "t": "signin.html", "s": "sign in page"},
+        {"id": "sup", "x": 20, "y": 365, "t": "signup.html", "s": "sign up page"},
+        {"id": "oth", "x": 20, "y": 480, "t": "about + contact", "s": "about.html, contact.html"},
+        {"id": "dsj", "x": 275, "y": 20, "t": "design-system.js", "s": "theme + tokens"},
+        {"id": "dsc", "x": 275, "y": 115, "t": "design-system.css", "s": "colours + components"},
+        {"id": "fbc", "x": 275, "y": 210, "t": "firebase-config.js", "s": "starts Firebase"},
+        {"id": "aun", "x": 275, "y": 305, "t": "auth-nav.js", "s": "navbar login state"},
+        {"id": "thm", "x": 275, "y": 400, "t": "themeconstants.js", "s": "theme button"},
+        {"id": "nav", "x": 275, "y": 495, "t": "nav-menu.js", "s": "mobile menu"},
+        {"id": "pl", "x": 530, "y": 100, "t": "products-logic.js", "s": "catalog + CRUD"},
+        {"id": "ais", "x": 530, "y": 210, "t": "ai-search.js", "s": "AI search box"},
+        {"id": "sij", "x": 530, "y": 320, "t": "signin.js", "s": "email, Google, reset"},
+        {"id": "suj", "x": 530, "y": 430, "t": "signup.js", "s": "create account"},
+        {"id": "api", "x": 780, "y": 210, "t": "api/ai-search.js", "s": "Vercel, calls Groq"},
+        {"id": "assets", "x": 780, "y": 370, "t": "assets/", "s": "logo, hero, photos"},
+        {"id": "db", "x": 780, "y": 495, "t": "products-database.js", "s": "old copy, NOT used"}
+      ],
+      "steps": [
+        {"node": "idx", "title": "Pages",
+         "body": "Each HTML page is a separate file. They all share the same head, navbar, footer and shared scripts (the pages are written from one template, so they stay identical).",
+         "files": ["index.html", "src/pages/products/products.html"], "code": ["design-system.js", "themeconstants.js", "nav-menu.js"]},
+        {"edge": ["idx", "dsj"], "title": "design-system.js",
+         "body": "Runs first. Applies the saved theme (dark by default) and tells Tailwind about the colour tokens.",
+         "files": ["src/styles/design-system.js"], "code": ["localStorage.getItem('theme')", "window.tailwind.config"]},
+        {"edge": ["idx", "dsc"], "title": "design-system.css",
+         "body": "All colours for dark and light mode, plus shared styles: .ar-card, .ar-btn, .ar-input, .ar-chip and more. Change a value here and every page changes.",
+         "files": ["src/styles/design-system.css"], "code": ["--ar-canvas", ".ar-card", ".ar-input", ".ar-chip"]},
+        {"edge": ["idx", "fbc"], "title": "firebase-config.js",
+         "body": "Holds the Firebase project settings (safe to be public) and creates auth and googleProvider for the other scripts.",
+         "files": ["src/constants/firebase-config.js"], "code": ["firebaseConfig", "firebase.initializeApp", "googleProvider"]},
+        {"edge": ["idx", "aun"], "title": "auth-nav.js",
+         "body": "Keeps the navbar in sync with the login state on every page.",
+         "files": ["src/constants/auth-nav.js"], "code": ["onAuthStateChanged", "signOut"]},
+        {"edge": ["idx", "thm"], "title": "themeconstants.js",
+         "body": "The dark/light toggle button. Saves the choice in localStorage.",
+         "files": ["src/constants/themeconstants.js"], "code": ["themeToggleBtn", "updateButton"]},
+        {"edge": ["idx", "nav"], "title": "nav-menu.js",
+         "body": "The mobile menu button: open, close, Escape, and auto-close on desktop.",
+         "files": ["src/constants/nav-menu.js"], "code": ["navMenuBtn", "setOpen"]},
+        {"edge": ["prd", "pl"], "title": "products-logic.js",
+         "body": "The product list, filtering, sorting, cards, stats, add/edit/delete, and the quick category buttons.",
+         "files": ["src/pages/products/products-logic.js"], "code": ["applyFilters", "renderProducts", "updateStats", "syncCategoryChips"]},
+        {"edge": ["prd", "ais"], "title": "ai-search.js",
+         "body": "The AI search box in the browser: sends the request and fills in the filters from the answer.",
+         "files": ["src/pages/products/ai-search.js"], "code": ["handleAiSearch", "interpretQuery", "applyAiFilters", "showStatus"]},
+        {"edge": ["ais", "api"], "title": "api/ai-search.js",
+         "body": "A Vercel serverless function. It keeps the Groq key secret on the server and returns filters as JSON. It only works when the site runs on Vercel.",
+         "files": ["api/ai-search.js"], "code": ["handler", "GROQ_API_KEY"]},
+        {"edge": ["sin", "sij"], "title": "signin.js",
+         "body": "Sign in with email and password or Google, and send password reset emails.",
+         "files": ["src/pages/sign in/signin.js"], "code": ["signInWithEmailAndPassword", "signInWithPopup", "sendPasswordResetEmail"]},
+        {"edge": ["sup", "suj"], "title": "signup.js",
+         "body": "Create an account with email and password (and save the name), or with Google.",
+         "files": ["src/pages/sign up/signup.js"], "code": ["createUserWithEmailAndPassword", "updateProfile"]},
+        {"edge": ["sij", "fbc"], "title": "Login scripts use firebase-config.js",
+         "body": "signin.js, signup.js and auth-nav.js all use the auth object that firebase-config.js created.",
+         "files": ["src/pages/sign in/signin.js", "src/constants/firebase-config.js"], "code": ["auth.", "const auth"]},
+        {"node": "oth", "title": "About and Contact",
+         "body": "About shows the mission, categories and team. Contact has a form that does not send email yet; a small script tells the user that honestly.",
+         "files": ["src/pages/about/about.html", "src/pages/contact/contact.html"], "code": ["teamHeading", "contactForm", "not connected to email yet"]},
+        {"node": "assets", "title": "assets/",
+         "body": "The Apex Peak logo for dark and light mode, the hero photo, and the six category photos (WebP). Credits are in the README.",
+         "files": ["assets/logo.svg", "assets/logo-light.svg", "assets/hero.webp", "assets/categories/engine.webp", "assets/categories/suspension.webp"], "code": []},
+        {"node": "db", "title": "products-database.js (not used)",
+         "body": "An older copy of the product list. No page imports it; the live list is inside products-logic.js.",
+         "files": ["src/database/products-database.js"], "code": ["export const products"]}
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  const DATA = JSON.parse(document.getElementById('flow-data').textContent);
+  const W = 1000, NW = 200, NH = 72;      // diagram width, node size
+  const MOVE_MS = 850, HOLD_MS = 2600;      // dot travel time, pause between steps when playing
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const $ = (id) => document.getElementById(id);
+  const svg = $('diagram');
+  const els = {
+    tabs: $('tabs'), panel: $('diagramPanel'), play: $('btnPlay'), pause: $('btnPause'), back: $('btnBack'),
+    next: $('btnNext'), reset: $('btnReset'), counter: $('counter'), label: $('stepLabel'), title: $('stepTitle'),
+    body: $('stepBody'), refs: $('stepRefs'), list: $('stepList'), motionNote: $('motionNote')
+  };
+
+  let flow = null, idx = -1, playing = false, timer = null, rafId = null;
+  let nodeById = {}, edgeKey = (a, b) => a + '>' + b, edgeEls = {}, nodeEls = {}, dot = null;
+
+  const el = (name, attrs, parent) => {
+    const n = document.createElementNS(SVGNS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  // Point where the line from a box's centre towards (tx, ty) leaves the box (+ a small gap)
+  function borderPoint(n, tx, ty, gap) {
+    const cx = n.x + NW / 2, cy = n.y + NH / 2, dx = tx - cx, dy = ty - cy;
+    const s = Math.min((NW / 2 + gap) / Math.abs(dx || 1e-9), (NH / 2 + gap) / Math.abs(dy || 1e-9));
+    return { x: cx + dx * s, y: cy + dy * s };
+  }
+
+  function edgeLine(a, b) {
+    const A = nodeById[a], B = nodeById[b];
+    const p1 = borderPoint(A, B.x + NW / 2, B.y + NH / 2, 4);
+    const p2 = borderPoint(B, A.x + NW / 2, A.y + NH / 2, 8);
+    return { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y };
+  }
+
+  function buildDiagram() {
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox', `0 0 ${W} ${flow.height}`);
+    el('title', { id: 'diagramTitle' }, svg).textContent = flow.label + ' diagram';
+    const defs = el('defs', {}, svg);
+    [['ar-dim', 'rgba(255,255,255,0.3)'], ['ar-done', 'rgba(244,63,94,0.6)'], ['ar-active', '#f43f5e']].forEach(([id, color]) => {
+      const m = el('marker', { id, viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' }, defs);
+      el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }, m);
+    });
+
+    nodeById = {}; edgeEls = {}; nodeEls = {};
+    flow.nodes.forEach(n => { nodeById[n.id] = n; });
+
+    // Edges: every edge used by a step (drawn first so boxes sit on top)
+    const gEdges = el('g', {}, svg);
+    flow.steps.forEach(s => {
+      if (!s.edge) return;
+      const k = edgeKey(s.edge[0], s.edge[1]);
+      if (edgeEls[k]) return;
+      const L = edgeLine(s.edge[0], s.edge[1]);
+      edgeEls[k] = el('line', { class: 'edge', x1: L.x1, y1: L.y1, x2: L.x2, y2: L.y2, 'marker-end': 'url(#ar-dim)' }, gEdges);
+    });
+
+    const gNodes = el('g', {}, svg);
+    flow.nodes.forEach(n => {
+      const g = el('g', { class: 'node', transform: `translate(${n.x} ${n.y})` }, gNodes);
+      el('rect', { width: NW, height: NH, rx: 14 }, g);
+      el('text', { class: 't', x: 16, y: 31 }, g).textContent = n.t;
+      el('text', { class: 's', x: 16, y: 53 }, g).textContent = n.s;
+      nodeEls[n.id] = g;
+    });
+
+    dot = el('circle', { r: 7, fill: '#f43f5e', opacity: 0, style: 'filter: drop-shadow(0 0 6px #f43f5e)' }, svg);
+  }
+
+  function buildTabs() {
+    DATA.flows.forEach((f, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab'; b.role = 'tab'; b.id = 'tab-' + f.id;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'diagramPanel');
+      b.textContent = f.label;
+      b.addEventListener('click', () => selectFlow(i));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + DATA.flows.length) % DATA.flows.length;
+        selectFlow(n); $('tab-' + DATA.flows[n].id).focus();
+      });
+      els.tabs.appendChild(b);
+    });
+  }
+
+  function buildStepList() {
+    els.list.innerHTML = '';
+    flow.steps.forEach((s, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'w-full text-left px-3 py-1.5 rounded-lg border border-transparent text-zinc-400 hover:text-white';
+      b.textContent = (i + 1) + '. ' + s.title;
+      b.addEventListener('click', () => { pause(); go(i, false); });
+      li.appendChild(b); els.list.appendChild(li);
+    });
+  }
+
+  function selectFlow(i) {
+    pause();
+    flow = DATA.flows[i];
+    [...els.tabs.children].forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+    els.panel.setAttribute('aria-labelledby', 'tab-' + flow.id);
+    buildDiagram(); buildStepList();
+    go(-1, false);
+  }
+
+  function stepTarget(s) { return s.edge ? s.edge[1] : s.node; }
+
+  // Draw the state for step i. Steps before i are "done", step i is "active".
+  function paint(i, activeReady) {
+    Object.values(nodeEls).forEach(g => g.classList.remove('done', 'active'));
+    Object.values(edgeEls).forEach(l => { l.classList.remove('done', 'active'); l.setAttribute('marker-end', 'url(#ar-dim)'); });
+    for (let k = 0; k <= i; k++) {
+      const s = flow.steps[k], current = k === i;
+      if (s.edge) {
+        const l = edgeEls[edgeKey(s.edge[0], s.edge[1])];
+        l.classList.add(current ? 'active' : 'done');
+        l.setAttribute('marker-end', current ? 'url(#ar-active)' : 'url(#ar-done)');
+        if (!current || activeReady) nodeEls[s.edge[0]].classList.add('done');
+      }
+      const t = nodeEls[stepTarget(s)];
+      if (current) { if (activeReady) { t.classList.remove('done'); t.classList.add('active'); } }
+      else if (!t.classList.contains('active')) t.classList.add('done');
+    }
+  }
+
+  function moveDot(s, done) {
+    const l = edgeEls[edgeKey(s.edge[0], s.edge[1])];
+    const x1 = +l.getAttribute('x1'), y1 = +l.getAttribute('y1'), x2 = +l.getAttribute('x2'), y2 = +l.getAttribute('y2');
+    const t0 = performance.now();
+    dot.setAttribute('opacity', 1);
+    const frame = (now) => {
+      const p = Math.min(1, (now - t0) / MOVE_MS);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease in-out
+      dot.setAttribute('cx', x1 + (x2 - x1) * e);
+      dot.setAttribute('cy', y1 + (y2 - y1) * e);
+      if (p < 1) rafId = requestAnimationFrame(frame);
+      else { rafId = null; dot.setAttribute('opacity', 0); done(); }
+    };
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function go(i, animate, onDone) {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    dot && dot.setAttribute('opacity', 0);
+    idx = Math.max(-1, Math.min(i, flow.steps.length - 1));
+    renderPanel();
+    const s = flow.steps[idx];
+    if (idx >= 0 && animate && s.edge && !reduceMotion.matches) {
+      paint(idx, false);
+      moveDot(s, () => { paint(idx, true); onDone && onDone(); });
+    } else {
+      paint(idx, true);
+      onDone && onDone();
+    }
+    updateButtons();
+  }
+
+  function chips(list, cls) {
+    return list.map(t => {
+      const c = document.createElement('code');
+      c.className = 'chip ' + cls; c.textContent = t; return c;
+    });
+  }
+
+  function renderPanel() {
+    els.refs.innerHTML = '';
+    [...els.list.querySelectorAll('button')].forEach((b, k) => {
+      if (k === idx) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    if (idx < 0) {
+      els.label.textContent = flow.label;
+      els.title.textContent = 'Overview';
+      els.body.textContent = flow.intro + ' Press Play to watch it, or Next to go one step at a time.';
+      els.counter.textContent = flow.steps.length + ' steps';
+      return;
+    }
+    const s = flow.steps[idx];
+    els.label.textContent = `Step ${idx + 1} of ${flow.steps.length}`;
+    els.counter.textContent = `${idx + 1} / ${flow.steps.length}`;
+    els.title.textContent = s.title;
+    els.body.textContent = s.body;
+    const group = (heading, items, cls) => {
+      if (!items.length) return;
+      const wrap = document.createElement('div');
+      const h = document.createElement('p');
+      h.className = 'text-xs font-semibold text-zinc-400 mb-1.5'; h.textContent = heading;
+      const row = document.createElement('div'); row.className = 'flex flex-wrap gap-1.5';
+      chips(items, cls).forEach(c => row.appendChild(c));
+      wrap.append(h, row); els.refs.appendChild(wrap);
+    };
+    group(s.files.length > 1 ? 'Files' : 'File', s.files, 'chip-file');
+    group('Look for in the code', s.code, '');
+  }
+
+  function updateButtons() {
+    const last = flow.steps.length - 1;
+    els.play.disabled = playing;
+    els.pause.disabled = !playing;
+    els.back.disabled = idx < 0;
+    els.next.disabled = idx >= last;
+    els.play.lastChild.textContent = (!playing && idx >= last) ? 'Replay' : 'Play';
+  }
+
+  function advance() {
+    if (!playing) return;
+    if (idx >= flow.steps.length - 1) { pause(); return; }
+    go(idx + 1, true, () => {
+      if (!playing) return;
+      if (idx >= flow.steps.length - 1) { pause(); return; }
+      timer = setTimeout(advance, HOLD_MS);
+    });
+  }
+
+  function play() {
+    if (idx >= flow.steps.length - 1) go(-1, false);
+    playing = true; updateButtons();
+    advance();
+  }
+
+  function pause() {
+    playing = false;
+    clearTimeout(timer); timer = null;
+    if (flow) updateButtons();
+  }
+
+  els.play.addEventListener('click', play);
+  els.pause.addEventListener('click', pause);
+  els.next.addEventListener('click', () => { pause(); go(idx + 1, true); });
+  els.back.addEventListener('click', () => { pause(); go(idx - 1, false); });
+  els.reset.addEventListener('click', () => { pause(); go(-1, false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('[role="tab"]')) return; // tabs use the arrow keys themselves
+    if (e.key === 'ArrowRight' && !els.next.disabled) { pause(); go(idx + 1, true); }
+    if (e.key === 'ArrowLeft' && !els.back.disabled) { pause(); go(idx - 1, false); }
+  });
+
+  const syncMotionNote = () => els.motionNote.classList.toggle('hidden', !reduceMotion.matches);
+  syncMotionNote();
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', syncMotionNote);
+
+  buildTabs();
+  selectFlow(0);
+})();
+</script>
+</body>
+</html>

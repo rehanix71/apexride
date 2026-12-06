@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | ApexRide</title>
+  <meta name="description" content="Browse, search and filter ApexRide car modification parts.">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- ApexRide design system: Tailwind + tokens (design-system.js) + components (design-system.css) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../../../src/styles/design-system.js"></script>
+  <link rel="stylesheet" href="../../../src/styles/design-system.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+<a href="#main" class="ar-skip">Skip to content</a>
+
+<!-- Navbar -->
+<header class="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur-md">
+  <nav aria-label="Main" class="relative max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <a href="../../../index.html" class="flex shrink-0 items-center" aria-label="ApexRide home">
+      <img src="../../../assets/logo.svg" alt="" width="170" height="32" class="hidden h-7 w-auto dark:block">
+      <img src="../../../assets/logo-light.svg" alt="" width="170" height="32" class="h-7 w-auto dark:hidden">
+    </a>
+
+    <div class="flex items-center gap-2 md:order-last">
+      <button id="themeToggleBtn" type="button" class="ar-icon-btn" aria-label="Toggle color theme">
+        <span class="hidden dark:inline"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+        <span class="dark:hidden"><svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+      </button>
+      <button id="navMenuBtn" type="button" class="ar-icon-btn md:hidden" aria-controls="navMenu" aria-expanded="false" aria-label="Open menu">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <div id="navMenu" class="flex hidden flex-col absolute top-full inset-x-0 border-b border-line bg-canvas px-4 pt-2 pb-5
+                md:static md:flex md:flex-row md:flex-1 md:items-center md:justify-between md:border-0 md:bg-transparent md:p-0 md:ml-10">
+      <ul class="flex flex-col md:flex-row md:items-center md:gap-7">
+            <li><a href="../../../index.html" class="ar-nav-link block py-2 md:py-0">Home</a></li>
+            <li><a href="../products/products.html" class="ar-nav-link block py-2 md:py-0" aria-current="page">Products</a></li>
+            <li><a href="../about/about.html" class="ar-nav-link block py-2 md:py-0">About</a></li>
+            <li><a href="../contact/contact.html" class="ar-nav-link block py-2 md:py-0">Contact</a></li>
+      </ul>
+      <div class="flex flex-col md:flex-row md:items-center gap-3 mt-3 pt-4 border-t border-line md:mt-0 md:pt-0 md:border-0 md:mr-3">
+        <a id="navSignIn" href="../sign in/signin.html" class="ar-nav-link py-2 md:py-0">Sign In</a>
+        <a id="navSignUp" href="../sign up/signup.html" class="ar-btn ar-btn-primary ar-btn-pill px-5 py-2">Sign Up</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main" class="flex-1">
+
+  <!-- Hero -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-8 sm:pt-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+    <div>
+      <p class="ar-eyebrow">Parts Catalog</p>
+      <h1 class="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight">Find the right part for your build.</h1>
+      <p class="mt-4 max-w-xl text-muted">Search with AI, filter by category, price and rating, and manage the inventory.</p>
+    </div>
+    <button type="button" onclick="window.openAddModal()" class="ar-btn ar-btn-primary ar-btn-lg self-start md:self-auto">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Add New Product
+    </button>
+  </section>
+
+  <!-- Quick category buttons (set the Category filter) -->
+  <section aria-label="Quick category filter" class="max-w-7xl mx-auto px-4 sm:px-6 pb-4">
+    <div class="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+      <ul class="flex gap-2 pb-1 lg:flex-wrap">
+        <li><button type="button" class="ar-chip" data-category-chip="All" aria-pressed="true">
+          <span class="ar-icon-tile !h-9 !w-12 !rounded-lg"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>All parts</button></li>
+        <li><button type="button" class="ar-chip" data-category-chip="Engine" aria-pressed="false">
+          <img src="../../../assets/categories/engine.webp" alt="" width="48" height="36" loading="lazy" decoding="async" class="h-9 w-12 shrink-0 rounded-lg object-cover">
+          Engine</button></li>
+        <li><button type="button" class="ar-chip" data-category-chip="Exhaust" aria-pressed="false">
+          <img src="../../../assets/categories/exhaust.webp" alt="" width="48" height="36" loading="lazy" decoding="async" class="h-9 w-12 shrink-0 rounded-lg object-cover">
+          Exhaust</button></li>
+        <li><button type="button" class="ar-chip" data-category-chip="Lighting" aria-pressed="false">
+          <img src="../../../assets/categories/lighting.webp" alt="" width="48" height="36" loading="lazy" decoding="async" class="h-9 w-12 shrink-0 rounded-lg object-cover">
+          Lighting</button></li>
+        <li><button type="button" class="ar-chip" data-category-chip="Body" aria-pressed="false">
+          <img src="../../../assets/categories/body.webp" alt="" width="48" height="36" loading="lazy" decoding="async" class="h-9 w-12 shrink-0 rounded-lg object-cover">
+          Body</button></li>
+        <li><button type="button" class="ar-chip" data-category-chip="Brakes" aria-pressed="false">
+          <img src="../../../assets/categories/brakes.webp" alt="" width="48" height="36" loading="lazy" decoding="async" class="h-9 w-12 shrink-0 rounded-lg object-cover">
+          Brakes</button></li>
+        <li><button type="button" class="ar-chip" data-category-chip="Suspension" aria-pressed="false">
+          <img src="../../../assets/categories/suspension.webp" alt="" width="48" height="36" loading="lazy" decoding="async" class="h-9 w-12 shrink-0 rounded-lg object-cover">
+          Suspension</button></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- AI search + filters (one search bar card) -->
+  <section aria-labelledby="searchHeading" class="max-w-7xl mx-auto px-4 sm:px-6">
+    <h2 id="searchHeading" class="sr-only">Search and filter parts</h2>
+    <div class="ar-card p-3 sm:p-4 shadow-xl shadow-black/5">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <label for="aiSearchInput" class="sr-only">Describe the part you need</label>
+          <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-accent"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.94 14.06 8 20l-1.94-5.94L0 12l6.06-1.94L8 4l1.94 6.06L16 12z" transform="translate(2 -1) scale(.9)"/><path d="M19 2v4M17 4h4"/></svg></span>
+          <input type="text" id="aiSearchInput" autocomplete="off"
+            placeholder='Try: "cheap engine parts under $200 with good rating"'
+            class="ar-input ar-input-lg pl-12">
+        </div>
+        <button id="aiSearchBtn" type="button" class="ar-btn ar-btn-primary ar-btn-lg">Ask AI</button>
+      </div>
+      <div id="aiSearchStatus" class="hidden" role="status" aria-live="polite"></div>
+
+      <div class="mt-4 pt-4 border-t border-line grid grid-cols-2 gap-3 md:grid-cols-[2fr_1.2fr_1fr_1.1fr_1.3fr]">
+        <div class="col-span-2 md:col-span-1">
+          <label for="searchInput" class="ar-label">Search Products</label>
+          <div class="relative">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <input type="text" id="searchInput" oninput="window.applyFilters()" placeholder="Search by name..." class="ar-input pl-10">
+          </div>
+        </div>
+        <div>
+          <label for="categoryFilter" class="ar-label">Category</label>
+          <select id="categoryFilter" onchange="window.applyFilters()" class="ar-input">
+            <option value="All">All Categories</option>
+              <option value="Engine">Engine</option>
+              <option value="Exhaust">Exhaust</option>
+              <option value="Lighting">Lighting</option>
+              <option value="Body">Body</option>
+              <option value="Brakes">Brakes</option>
+              <option value="Suspension">Suspension</option>
+          </select>
+        </div>
+        <div>
+          <label for="maxPriceFilter" class="ar-label">Max Price ($)</label>
+          <input type="number" id="maxPriceFilter" oninput="window.applyFilters()" placeholder="e.g. 500" min="0" class="ar-input">
+        </div>
+        <div>
+          <label for="ratingFilter" class="ar-label">Min Rating</label>
+          <select id="ratingFilter" onchange="window.applyFilters()" class="ar-input">
+            <option value="0">All Ratings</option>
+            <option value="4">4+ Stars</option>
+            <option value="3">3+ Stars</option>
+            <option value="2">2+ Stars</option>
+          </select>
+        </div>
+        <div>
+          <label for="sortFilter" class="ar-label">Sort By</label>
+          <select id="sortFilter" onchange="window.applyFilters()" class="ar-input">
+            <option value="default">Default</option>
+            <option value="priceLowHigh">Price: Low to High</option>
+            <option value="priceHighLow">Price: High to Low</option>
+            <option value="ratingHighLow">Rating: High to Low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats for the current results -->
+  <section aria-label="Catalog summary" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="ar-card flex items-center gap-4 p-5">
+          <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+          <div>
+            <p class="text-xs text-muted">Products shown</p>
+            <p class="text-2xl font-extrabold" id="statTotal">0</p>
+          </div>
+        </div>
+        <div class="ar-card flex items-center gap-4 p-5">
+          <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>
+          <div>
+            <p class="text-xs text-muted">Average price</p>
+            <p class="text-2xl font-extrabold" id="statAvgPrice">$0</p>
+          </div>
+        </div>
+        <div class="ar-card flex items-center gap-4 p-5">
+          <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
+          <div>
+            <p class="text-xs text-muted">Average rating</p>
+            <p class="text-2xl font-extrabold" id="statAvgRating">0</p>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section aria-label="Products" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-20">
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <div id="emptyState" class="hidden ar-card text-center py-20 px-6">
+      <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+      <p class="mt-4 text-lg font-semibold">No products found.</p>
+      <p class="mt-1 text-sm text-muted">Adjust the filters or click “Add New Product”.</p>
+    </div>
+  </section>
+
+</main>
+
+<div id="addModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+     role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div class="ar-card w-full max-w-md max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+    <div class="flex justify-between items-center mb-5">
+      <h2 id="addModalTitle" class="text-xl font-bold">Add New Product</h2>
+      <button id="closeAddModalBtn" type="button" class="ar-icon-btn" aria-label="Close dialog"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="addForm" class="space-y-4">
+      <div>
+        <label for="addName" class="ar-label">Product Name</label>
+        <input id="addName" type="text" placeholder="e.g. Turbo Boost Kit" required class="ar-input">
+      </div>
+      <div>
+        <label for="addCategory" class="ar-label">Category</label>
+        <select id="addCategory" required class="ar-input">
+              <option value="">Select Category</option>
+              <option value="Engine">Engine</option>
+              <option value="Exhaust">Exhaust</option>
+              <option value="Lighting">Lighting</option>
+              <option value="Body">Body</option>
+              <option value="Brakes">Brakes</option>
+              <option value="Suspension">Suspension</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="addPrice" class="ar-label">Price ($)</label>
+          <input id="addPrice" type="number" min="1" placeholder="e.g. 299" required class="ar-input">
+        </div>
+        <div>
+          <label for="addRating" class="ar-label">Rating (1-5)</label>
+          <input id="addRating" type="number" min="1" max="5" step="0.1" placeholder="e.g. 4.5" required class="ar-input">
+        </div>
+      </div>
+      <div>
+        <label for="addDescription" class="ar-label">Description</label>
+        <textarea id="addDescription" rows="3" placeholder="Brief product description..." required class="ar-input"></textarea>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="button" id="cancelAddBtn" class="ar-btn ar-btn-ghost flex-1">Cancel</button>
+        <button type="submit" class="ar-btn ar-btn-primary flex-1">Add Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="updateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+     role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+  <div class="ar-card w-full max-w-md max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+    <div class="flex justify-between items-center mb-5">
+      <h2 id="updateModalTitle" class="text-xl font-bold">Edit Product</h2>
+      <button id="closeEditModalBtn" type="button" class="ar-icon-btn" aria-label="Close dialog"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form id="updateForm" class="space-y-4">
+        <input type="hidden" id="editId">
+      <div>
+        <label for="editName" class="ar-label">Product Name</label>
+        <input id="editName" type="text" required class="ar-input">
+      </div>
+      <div>
+        <label for="editCategory" class="ar-label">Category</label>
+        <select id="editCategory" required class="ar-input">
+              <option value="Engine">Engine</option>
+              <option value="Exhaust">Exhaust</option>
+              <option value="Lighting">Lighting</option>
+              <option value="Body">Body</option>
+              <option value="Brakes">Brakes</option>
+              <option value="Suspension">Suspension</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="editPrice" class="ar-label">Price ($)</label>
+          <input id="editPrice" type="number" min="1" required class="ar-input">
+        </div>
+        <div>
+          <label for="editRating" class="ar-label">Rating (1-5)</label>
+          <input id="editRating" type="number" min="1" max="5" step="0.1" required class="ar-input">
+        </div>
+      </div>
+      <div>
+        <label for="editDescription" class="ar-label">Description</label>
+        <textarea id="editDescription" rows="3" required class="ar-input"></textarea>
+      </div>
+      <div class="flex gap-3 pt-2">
+        <button type="button" id="cancelEditBtn" class="ar-btn ar-btn-ghost flex-1">Cancel</button>
+        <button type="submit" class="ar-btn ar-btn-primary flex-1">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="mt-auto border-t border-line">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row justify-between items-center gap-6">
+    <div class="text-center md:text-left">
+      <a href="../../../index.html" class="inline-flex" aria-label="ApexRide home">
+        <img src="../../../assets/logo.svg" alt="" width="128" height="24" class="hidden h-6 w-auto dark:block">
+        <img src="../../../assets/logo-light.svg" alt="" width="128" height="24" class="h-6 w-auto dark:hidden">
+      </a>
+      <p class="mt-1 text-sm text-muted">Car modification parts: engine, exhaust, lighting, body, brakes and suspension.</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+        <li><a href="../../../index.html" class="ar-nav-link">Home</a></li>
+        <li><a href="../products/products.html" class="ar-nav-link">Products</a></li>
+        <li><a href="../about/about.html" class="ar-nav-link">About</a></li>
+        <li><a href="../contact/contact.html" class="ar-nav-link">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="pb-8 text-center text-xs text-muted">&copy; 2026 ApexRide. All rights reserved.</p>
+</footer>
+<script type="module" src="./products-logic.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="../../../src/constants/firebase-config.js"></script>
+<script src="../../../src/constants/auth-nav.js"></script>
+<script src="../../../src/constants/themeconstants.js"></script>
+<script src="../../../src/constants/nav-menu.js"></script>
+<script src="./ai-search.js"></script>
+</body>
+</html>

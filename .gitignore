@@ -1,0 +1,9 @@
+.env
+.env.local
+node_modules/
+.vercel/
+.DS_Store
+
+# Private: account details for this project (never commit)
+ACCOUNTS.md
+.impeccable/
