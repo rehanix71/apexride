@@ -2,7 +2,7 @@
 
 ApexRide is a full-featured e-commerce style web application built for car enthusiasts who want to browse, filter, and manage automotive tuning and modification parts. The project started as a university web development assignment and has since been extended with a working AI search feature, a full product catalog, and a polished, responsive interface.
 
-**Live Demo:** [apexride-github-io.vercel.app](https://apexride-github-io.vercel.app)
+**Live Demo:** [apexride-store.vercel.app](https://apexride-store.vercel.app)
 **Repository:** [View on GitHub](https://github.com/rehanix71/apexride)
 **How it works:** [Flow Live (animated diagrams)](docs/flow-live.html) · [FLOW.md](FLOW.md) · [PROGRESS.md](PROGRESS.md)
 

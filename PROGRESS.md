@@ -1,6 +1,6 @@
 # ApexRide: Progress
 
-Last updated: 5 December 2026. Branch: `ui-redesign` (last commit `49d57d0`; the docs below are not committed yet). `main` is still at `0daf980`.
+Last updated: 6 December 2026. Branch: `main` (fresh repo history). Live site: [apexride-store.vercel.app](https://apexride-store.vercel.app).
 
 See also: [FLOW.md](FLOW.md) (diagrams) and [docs/flow-live.html](docs/flow-live.html) (animated, step-by-step version).
 
@@ -40,6 +40,13 @@ See also: [FLOW.md](FLOW.md) (diagrams) and [docs/flow-live.html](docs/flow-live
 - `PROGRESS.md` (this file), `FLOW.md` (Mermaid diagrams) and `docs/flow-live.html` (animated diagrams, works offline by double-click), all linked from the README.
 - A private `ACCOUNTS.md` lists the outside services. It is in `.gitignore`, so it is never committed.
 
+### Accounts and deployment
+- **New Firebase project:** `apexride-570de` (Spark, free); the config is in `src/constants/firebase-config.js`.
+- **New Vercel project:** `apexride`, live at [apexride-store.vercel.app](https://apexride-store.vercel.app) (also `apexride-puce.vercel.app`), Hobby plan (free).
+- **New Groq key:** set as the `GROQ_API_KEY` environment variable in Vercel.
+- **AI model switch:** Groq shut down `llama-3.3-70b-versatile`; AI search now uses `openai/gpt-oss-120b`, set in one `MODEL` constant in `api/ai-search.js` (can be changed with the `GROQ_MODEL` env var).
+- **Fresh repo history:** the GitHub repo was restarted on `main`, so the redesign is now on `main` and no old keys are in the history.
+
 ### Bug fixes
 - **Theme fought itself on Products:** two scripts both toggled the theme. Now only `themeconstants.js` does it.
 - **Duplicate product IDs:** "Add Product" could pick an ID that already existed (for example PRD-503), so Edit and Delete hit the wrong product. It now keeps picking until the ID is unused.
@@ -51,10 +58,8 @@ See also: [FLOW.md](FLOW.md) (diagrams) and [docs/flow-live.html](docs/flow-live
 
 ## Left to do
 
-- [ ] **Reconnect Vercel:** link the project again and set the `GROQ_API_KEY` environment variable, so `/api/ai-search` works on the live site.
 - [ ] **Test sign-in for real:** sign up, sign in, Google sign-in, forgot password and logout with a real account on the deployed site. (Local tests only covered the error message path.)
 - [ ] **Test AI search for real:** local tests used a fake server answer, because `/api/ai-search` only runs on Vercel.
-- [ ] **Merge `ui-redesign` into `main`** after the two tests above pass.
 
 ---
 
