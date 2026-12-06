@@ -12,7 +12,7 @@ See also: [FLOW.md](FLOW.md) (diagrams) and [docs/flow-live.html](docs/flow-live
 - **Product catalog:** 35 parts in 6 categories (Engine, Exhaust, Lighting, Body, Brakes, Suspension). The list lives in the `products` array in `src/pages/products/products-logic.js`.
 - **Search, filter, sort:** search by name or description, filter by category, max price and min rating, sort by price or rating (`window.applyFilters`).
 - **Add / edit / delete (CRUD):** pop-up forms for add and edit, a confirm box for delete (`window.openAddModal`, `window.openEditModal`, `window.deleteProduct`).
-- **AI search:** type a request in plain English. The browser sends it to `api/ai-search.js` (a Vercel serverless function), which asks the Groq API (model `llama-3.3-70b-versatile`) to turn it into filters. The Groq key stays on the server.
+- **AI search:** type a request in plain English. The browser sends it to `api/ai-search.js` (a Vercel serverless function), which asks the Groq API (model `openai/gpt-oss-120b`, can be changed with the `GROQ_MODEL` env var) to turn it into filters. The Groq key stays on the server.
 - **Firebase login:** sign up with email and password, sign in, Google sign-in, "Forgot password" email, and logout from the navbar.
 - **Auth-aware navbar:** on every page, `src/constants/auth-nav.js` shows "Hi, name" and "Logout" when you are logged in.
 - **Theme:** dark by default, light mode with the toggle button, saved in `localStorage`.

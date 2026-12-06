@@ -213,7 +213,7 @@ sequenceDiagram
     actor U as User
     participant B as Browser: ai-search.js
     participant V as Vercel: api/ai-search.js
-    participant G as Groq API (llama-3.3-70b-versatile)
+    participant G as Groq API (openai/gpt-oss-120b)
     participant L as products-logic.js
     U->>B: Types a request, clicks Ask AI or presses Enter
     B->>B: handleAiSearch: disable aiSearchBtn, showStatus "Interpreting your request"

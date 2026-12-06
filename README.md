@@ -34,7 +34,7 @@ Instead of manually setting filters, users can type a plain-English request such
 
 "cheap engine parts under 200 dollars with good rating"
 
-The request is sent to a Vercel serverless function, which calls the Groq API (Llama 3.3 70B) with a structured prompt that converts the query into a JSON filter object. The frontend then applies these filters automatically. Because the API key lives on the server rather than in the browser, this works for any visitor without requiring them to supply their own key.
+The request is sent to a Vercel serverless function, which calls the Groq API (GPT-OSS 120B, `openai/gpt-oss-120b`) with a structured prompt that converts the query into a JSON filter object. The frontend then applies these filters automatically. Because the API key lives on the server rather than in the browser, this works for any visitor without requiring them to supply their own key.
 
 ### Theming and UI
 - Dark and light mode toggle, with the preference saved in the browser and applied consistently across every page
@@ -54,7 +54,7 @@ The request is sent to a Vercel serverless function, which calls the Groq API (L
 | Layer | Technology |
 |---|---|
 | Frontend | HTML5, Tailwind CSS, Vanilla JavaScript |
-| AI Integration | Groq API (Llama 3.3 70B), called via a Vercel serverless function |
+| AI Integration | Groq API (GPT-OSS 120B), called via a Vercel serverless function |
 | Authentication | Firebase Authentication (email/password, Google sign-in, password reset) |
 | Storage | Browser LocalStorage (theme preference) |
 | Deployment | Vercel |

@@ -1,3 +1,7 @@
+// Groq model for AI search. To switch models later, set the GROQ_MODEL
+// environment variable in Vercel (no code change needed).
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -37,7 +41,7 @@ Valid categories: ${JSON.stringify(VALID_CATEGORIES)}`;
         "Authorization": `Bearer ${process.env.GROQ_API_KEY}`
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: MODEL,
         temperature: 0,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
