@@ -192,6 +192,7 @@
         <button type="button" id="btnBack" class="btn" aria-label="Previous step">&larr; Back</button>
         <button type="button" id="btnNext" class="btn" aria-label="Next step">Next &rarr;</button>
         <button type="button" id="btnReset" class="btn">Reset</button>
+        <button type="button" id="btnSpeed" class="btn">Speed: 1x</button>
         <span id="counter" class="ml-auto text-sm text-zinc-400" aria-hidden="true"></span>
       </div>
       <p id="motionNote" class="hidden mt-3 text-xs text-zinc-400">Reduced motion is on: steps change without the moving dot.</p>
@@ -577,7 +578,9 @@
   'use strict';
   const DATA = JSON.parse(document.getElementById('flow-data').textContent);
   const W = 1000, NW = 200, NH = 72;      // diagram width, node size
-  const MOVE_MS = 850, HOLD_MS = 2600;      // dot travel time, pause between steps when playing
+  const MOVE_MS = 450, HOLD_MS = 750;       // at 1x: dot travel time + pause = about 1.2 s per step when playing
+  const SPEEDS = [0.5, 1, 2];               // the Speed button cycles through these; 1x is the default
+  let speed = 1;
   const SVGNS = 'http://www.w3.org/2000/svg';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -585,7 +588,7 @@
   const svg = $('diagram');
   const els = {
     tabs: $('tabs'), panel: $('diagramPanel'), play: $('btnPlay'), pause: $('btnPause'), back: $('btnBack'),
-    next: $('btnNext'), reset: $('btnReset'), counter: $('counter'), label: $('stepLabel'), title: $('stepTitle'),
+    next: $('btnNext'), reset: $('btnReset'), speed: $('btnSpeed'), counter: $('counter'), label: $('stepLabel'), title: $('stepTitle'),
     body: $('stepBody'), refs: $('stepRefs'), list: $('stepList'), motionNote: $('motionNote')
   };
 
@@ -712,7 +715,7 @@
     const t0 = performance.now();
     dot.setAttribute('opacity', 1);
     const frame = (now) => {
-      const p = Math.min(1, (now - t0) / MOVE_MS);
+      const p = Math.min(1, (now - t0) / (MOVE_MS / speed));
       const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease in-out
       dot.setAttribute('cx', x1 + (x2 - x1) * e);
       dot.setAttribute('cy', y1 + (y2 - y1) * e);
@@ -790,7 +793,9 @@
     go(idx + 1, true, () => {
       if (!playing) return;
       if (idx >= flow.steps.length - 1) { pause(); return; }
-      timer = setTimeout(advance, HOLD_MS);
+      // A step with no moving dot (reduced motion, or a box step) waits the dot's time too.
+      const noDot = reduceMotion.matches || !flow.steps[idx].edge;
+      timer = setTimeout(advance, (HOLD_MS + (noDot ? MOVE_MS : 0)) / speed);
     });
   }
 
@@ -811,6 +816,11 @@
   els.next.addEventListener('click', () => { pause(); go(idx + 1, true); });
   els.back.addEventListener('click', () => { pause(); go(idx - 1, false); });
   els.reset.addEventListener('click', () => { pause(); go(-1, false); });
+  // Speed: 0.5x -> 1x -> 2x -> 0.5x. A change applies from the next step.
+  els.speed.addEventListener('click', () => {
+    speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+    els.speed.textContent = 'Speed: ' + speed + 'x';
+  });
   document.addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('[role="tab"]')) return; // tabs use the arrow keys themselves
     if (e.key === 'ArrowRight' && !els.next.disabled) { pause(); go(idx + 1, true); }
