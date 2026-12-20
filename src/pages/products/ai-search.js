@@ -13,6 +13,7 @@ function showStatus(message, isError = false) {
 }
 
 const VALID_CATEGORIES = ["All", "Engine", "Exhaust", "Lighting", "Body", "Brakes", "Suspension"];
+const VALID_CAR_TYPES = ["All", "hatchback", "sedan", "SUV"];
 
 async function interpretQuery(query) {
     const response = await fetch("/api/ai-search", {
@@ -32,20 +33,16 @@ function applyAiFilters(filters) {
     const searchInput = document.getElementById('searchInput');
     const categoryFilter = document.getElementById('categoryFilter');
     const maxPriceFilter = document.getElementById('maxPriceFilter');
-    const ratingFilter = document.getElementById('ratingFilter');
+    const fitsFilter = document.getElementById('fitsFilter');
     const sortFilter = document.getElementById('sortFilter');
 
     searchInput.value = filters.searchTerm || '';
     categoryFilter.value = VALID_CATEGORIES.includes(filters.category) ? filters.category : 'All';
     maxPriceFilter.value = (filters.maxPrice === null || filters.maxPrice === undefined) ? '' : filters.maxPrice;
 
-    const ratingOptions = [0, 2, 3, 4];
-    const closestRating = ratingOptions.reduce((prev, curr) =>
-        Math.abs(curr - (filters.minRating || 0)) < Math.abs(prev - (filters.minRating || 0)) ? curr : prev
-    );
-    ratingFilter.value = String(closestRating);
+    fitsFilter.value = VALID_CAR_TYPES.includes(filters.carType) ? filters.carType : 'All';
 
-    const validSorts = ["default", "priceLowHigh", "priceHighLow", "ratingHighLow"];
+    const validSorts = ["default", "priceLowHigh", "priceHighLow", "nameAZ"];
     sortFilter.value = validSorts.includes(filters.sortBy) ? filters.sortBy : 'default';
 
     window.applyFilters();
@@ -69,7 +66,7 @@ async function handleAiSearch() {
         if (filters.searchTerm) parts.push(`matching "${filters.searchTerm}"`);
         if (filters.category && filters.category !== 'All') parts.push(`in ${filters.category}`);
         if (filters.maxPrice) parts.push(`under $${filters.maxPrice}`);
-        if (filters.minRating) parts.push(`rated ${filters.minRating}+`);
+        if (VALID_CAR_TYPES.includes(filters.carType) && filters.carType !== 'All') parts.push(`that fit a ${filters.carType}`);
         showStatus(`✅ Showing products ${parts.join(', ') || 'matching your request'}.`);
     } catch (err) {
         console.error(err);
