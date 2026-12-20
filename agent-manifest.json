@@ -5,7 +5,7 @@
       "name": "apexride",
       "front_man": "apexride_assistant",
       "hocon": "./apexride.network.json",
-      "description": "Ask about car parts that fit your hatchback, sedan or SUV, fill your cart and place a demo order (no payment, nothing is sent).",
+      "description": "Ask about car parts that fit your hatchback, sedan or SUV, fill your cart and place a demo order (no payment is taken and no order is sent anywhere).",
       "tags": [
         "agentified-website"
       ],
@@ -38,7 +38,7 @@
     "reason": "This is a static bundle; a public MCP facade requires an application host."
   },
   "theme": {
-    "primary": "#e11d48"
+    "primary": "#be123c"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",

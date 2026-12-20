@@ -11,6 +11,13 @@ import { App } from "./src/pages/products/products-logic.js";
 import { CATEGORIES, CAR_TYPES, SORT_OPTIONS } from "./src/pages/products/catalog.js";
 import { MAX_QTY } from "./src/pages/products/cart.js";
 
+// Most products one search or show result lists, to keep each model call small.
+const MAX_RESULTS = 8;
+// The fields a search result gives for each product, in the order of each row.
+const RESULT_COLUMNS = ["id", "name", "price", "fits", "fittingHours", "inStock"];
+// A product id, such as PRD-101. The site refuses an id it does not sell.
+const PRODUCT_ID = {type: "string", minLength: 7, maxLength: 7, description: "Such as PRD-101."};
+
 /**
  * Describes the products page's operations as actions the agents can call.
  */
@@ -39,28 +46,24 @@ class SiteActions {
       searchTerm: {
         type: "string",
         maxLength: 80,
-        description: "Words to find in a product's name or description. Leave out for any.",
+        description: "Name or description words.",
       },
       category: {
         type: "string",
         enum: ["All", ...CATEGORIES],
-        description: "A category, or All (the default).",
       },
       maxPrice: {
         type: "number",
         minimum: 0,
-        maximum: 100000,
-        description: "Highest price in dollars. Leave out for no limit.",
+        description: "Dollars.",
       },
       carType: {
         type: "string",
         enum: ["All", ...CAR_TYPES],
-        description: "Body type the part must fit, or All (the default).",
       },
       sortBy: {
         type: "string",
         enum: SORT_OPTIONS,
-        description: "default (catalog order), priceLowHigh, priceHighLow or nameAZ.",
       },
     };
   }
@@ -73,7 +76,7 @@ class SiteActions {
   static getStoreStateAction() {
     return {
       name: "get_store_state",
-      description: "Read the products page: the whole catalog (id, name, category, price, description, fits, needsFitting, fittingHours, inStock), the demo notice, the filters and the products shown on the page, the cart with its version, and the latest demo order. Changes nothing. Call it before answering about products, the cart or an order, and again in each turn that needs it: the visitor can also use the page. Prices, fitting and stock values are sample data.",
+      description: "Read the page (changes nothing): demo notice, page filters, count of products shown, cart with version, latest demo order. For products use website_search_products. Call it before answering about the cart or an order, in each turn that needs it: the visitor can also use the page.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -85,12 +88,30 @@ class SiteActions {
   }
 
   /**
-   * Return a fresh copy of the page state.
+   * Return a fresh copy of the page state, without the catalog: products come from
+   * search_products, a few at a time, so each model call stays small.
    *
    * :return: The page state as plain JSON data.
    */
   static getStoreState() {
-    return App.page.getState();
+    const {catalog, categories, carTypes, shownOnPage, ...state} = App.page.getState();
+    return {...state, shownOnPageCount: shownOnPage.length};
+  }
+
+  /**
+   * Keep the fields a model needs to answer, and at most MAX_RESULTS products, as a
+   * table: the column names once, then one row per product, so no key repeats.
+   *
+   * :param products: Product views from the page.
+   * :param withDescription: Whether to add a description column.
+   * :return: {count, columns, products, more}.
+   */
+  static shortList(products, withDescription) {
+    const columns = withDescription ? [...RESULT_COLUMNS, "description"] : RESULT_COLUMNS;
+    const rows = products.slice(0, MAX_RESULTS).map((product) => columns.map((column) => {
+      return column === "fits" ? product.fits.join("/") : product[column];
+    }));
+    return {count: products.length, columns: columns, products: rows, more: products.length > MAX_RESULTS};
   }
 
   /**
@@ -101,12 +122,18 @@ class SiteActions {
   static searchProductsAction() {
     return {
       name: "search_products",
-      description: "Find products with the same rules as the page's filter bar, without changing the page. Returns the matching products with all their fields. Use it to answer questions such as which parts fit an SUV under a price; it does not filter on stock, so read inStock in the results.",
+      description: `Find products by the page's filter rules (changes nothing); use it for every product question. Returns count and up to ${MAX_RESULTS} product rows of columns (fittingHours 0 = no fitting needed; inStock is not filtered). more true: narrow the filters.`,
       effect: "read",
       inputSchema: {
         type: "object",
         additionalProperties: false,
-        properties: SiteActions.filterProperties(),
+        properties: {
+          ...SiteActions.filterProperties(),
+          withDescription: {
+            type: "boolean",
+            description: "Also return descriptions.",
+          },
+        },
       },
       execute: SiteActions.searchProducts,
     };
@@ -119,7 +146,9 @@ class SiteActions {
    * :return: The matching products.
    */
   static searchProducts(args) {
-    return App.page.searchProducts(args);
+    const {withDescription, ...filters} = args;
+    const found = App.page.searchProducts(filters);
+    return {ok: found.ok, ...SiteActions.shortList(found.products, withDescription === true)};
   }
 
   /**
@@ -130,7 +159,7 @@ class SiteActions {
   static showProductsAction() {
     return {
       name: "show_products",
-      description: "Call it only when the visitor asks to see products on the page. Sets all five filters of the page's filter bar and shows the result; a filter left out goes back to any. To answer a question, use website_search_products instead, which leaves the page alone.",
+      description: "Call it only when the visitor asks to see products on the page. Sets all five page filters (left out = any) and shows the result. To answer a question, use website_search_products.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -145,10 +174,12 @@ class SiteActions {
    * Set the filters through the page's own filter code.
    *
    * :param args: The validated filters.
-   * :return: The filters and products now on the page.
+   * :return: The filters, how many products the page shows, and the first few.
    */
   static showProducts(args) {
-    return App.page.showProducts(args);
+    const shown = App.page.showProducts(args);
+    const kept = shown.shownOnPage.slice(0, MAX_RESULTS);
+    return {ok: shown.ok, filtersOnPage: shown.filtersOnPage, count: shown.count, shownOnPage: kept, more: shown.count > kept.length};
   }
 
   /**
@@ -159,23 +190,19 @@ class SiteActions {
   static addToCartAction() {
     return {
       name: "add_to_cart",
-      description: `Call it only when the visitor asks, with a product id from website_get_store_state or website_search_products. Adds a quantity of one product to the cart on the page, keeping the rest. At most ${MAX_QTY} of a product. Returns the cart with its new version, or ok false with a reason (for example out of stock). Does not place an order.`,
+      description: `Call it only when the visitor asks. Adds qty of one product (id from website_search_products) to the cart, keeping the rest; at most ${MAX_QTY} of a product. Returns the cart with its new version, or ok false and a reason (such as out of stock). Does not order.`,
       effect: "write",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         required: ["id"],
         properties: {
-          id: {
-            type: "string",
-            enum: App.page.catalogIds(),
-            description: "Product id, such as PRD-101.",
-          },
+          id: PRODUCT_ID,
           qty: {
             type: "integer",
             minimum: 1,
             maximum: MAX_QTY,
-            description: "How many to add. Default 1.",
+            description: "Default 1.",
           },
         },
       },
@@ -201,7 +228,7 @@ class SiteActions {
   static setCartQuantitiesAction() {
     return {
       name: "set_cart_quantities",
-      description: `Call it only when the visitor asks to change or remove cart lines. Sets the exact quantity of each listed product; 0 removes it. Checks every line first and changes none if one is refused. Setting a line again also accepts a changed price. Returns the cart with its new version.`,
+      description: "Call it only when the visitor asks to change or remove cart lines. Sets each listed product's exact qty; 0 removes it. If one line is refused, none change. Setting a line again accepts a changed price. Returns the cart with its new version.",
       effect: "write",
       inputSchema: {
         type: "object",
@@ -212,22 +239,16 @@ class SiteActions {
             type: "array",
             minItems: 1,
             maxItems: 40,
-            description: "One entry per product to change.",
             items: {
               type: "object",
               additionalProperties: false,
               required: ["id", "qty"],
               properties: {
-                id: {
-                  type: "string",
-                  enum: App.page.catalogIds(),
-                  description: "Product id from the cart or the catalog.",
-                },
+                id: PRODUCT_ID,
                 qty: {
                   type: "integer",
                   minimum: 0,
                   maximum: MAX_QTY,
-                  description: "New quantity; 0 removes the line.",
                 },
               },
             },
@@ -256,7 +277,7 @@ class SiteActions {
   static placeDemoOrderAction() {
     return {
       name: "place_demo_order",
-      description: "Place a demo order for the whole cart: no payment is taken and nothing is sent, and the cart is emptied. First ask for the visitor's name. In the turn you call it, first call website_get_store_state and wait for its result: this needs its cart.version, and results from earlier turns are not kept. If you change the cart in that turn, pass the version from that change. The browser asks the visitor to confirm. The site refuses a stale expectedVersion and a cart line that is out of stock, deleted or changed in price. Returns the demo order.",
+      description: "Demo order for the whole cart (no payment taken, no order sent anywhere); empties the cart. Ask the visitor's name first. In the turn you call it, first call website_get_store_state and wait: pass its cart.version (earlier turns' results are not kept), or the version from a cart change made after it. The browser asks the visitor to confirm. The site refuses a stale expectedVersion and a line out of stock, deleted or changed in price. Returns the order.",
       effect: "irreversible",
       inputSchema: {
         type: "object",
@@ -267,12 +288,12 @@ class SiteActions {
             type: "string",
             minLength: 1,
             maxLength: 100,
-            description: "The name the visitor gave for the order.",
+            description: "The name the visitor gave.",
           },
           expectedVersion: {
             type: "integer",
             minimum: 0,
-            description: "The latest cart.version in this turn: from website_get_store_state, or from a cart change made after that read.",
+            description: "Latest cart.version in this turn.",
           },
         },
       },

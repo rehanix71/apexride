@@ -17,6 +17,8 @@
   <!-- Scroll reveal (hides nothing until reveal.js marks <html>) -->
   <link rel="stylesheet" href="../../../src/styles/reveal.css">
   <script src="../../../src/styles/reveal.js"></script>
+  <!-- Ask ApexRide assistant styles (site.js at the end of <body> boots it) -->
+  <link rel="stylesheet" href="../../../src/styles/assistant.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -212,10 +214,28 @@
           <input id="demoOrderName" type="text" autocomplete="name" placeholder="Enter your name" required class="ar-input">
         </div>
         <button type="submit" class="ar-btn ar-btn-primary">Place demo order</button>
-        <p class="text-xs text-muted sm:col-span-2">Demo only: no payment, nothing is sent.</p>
+        <p class="text-xs text-muted sm:col-span-2">Demo only: no payment is taken and no order is sent anywhere. If you use Ask ApexRide below, your chat messages go to the AI provider you pick.</p>
       </form>
 
       <div id="demoOrderResult" class="hidden ar-alert ar-alert-success mt-4"></div>
+    </div>
+  </section>
+
+  <!-- Assistant (site.js boots it; the page works without it) -->
+  <section id="assistant" class="assistant max-w-7xl mx-auto px-4 sm:px-6 pt-6" aria-labelledby="assistant-heading">
+    <div class="ar-card p-5">
+      <h2 id="assistant-heading" class="text-xl font-bold">Ask ApexRide</h2>
+      <p class="mt-2 text-sm text-muted">Ask which parts fit your car, whether a part needs fitting and how long it takes, or let the assistant fill your cart and place a demo order.</p>
+      <p class="assistant-note mt-2 text-sm text-muted">No payment is taken and no order is sent anywhere. Your chat messages, and the page data the assistant reads, go to the AI provider you pick in the settings below. You confirm a demo order before it is placed.</p>
+      <p id="assistant-status" class="mt-2 text-sm text-fg" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
     </div>
   </section>
 
@@ -373,5 +393,7 @@
 <script src="../../../src/constants/themeconstants.js"></script>
 <script src="../../../src/constants/nav-menu.js"></script>
 <script src="./ai-search.js"></script>
+<!-- Last, so the page and its own scripts never wait for the assistant -->
+<script type="module" src="../../../site.js"></script>
 </body>
 </html>

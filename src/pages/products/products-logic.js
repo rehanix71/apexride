@@ -416,7 +416,7 @@ const orderView = (order) => ({
     lines: order.lines.map(l => ({ id: l.id, name: l.name, price: money(l.price), qty: l.qty, lineTotal: money(l.lineTotal) })),
     itemCount: order.itemCount,
     total: money(order.total),
-    note: 'Demo order: no payment was taken and nothing was sent.'
+    note: 'Demo order: no payment was taken and no order was sent anywhere.'
 });
 
 // Text that only the page's HTML holds.
@@ -578,7 +578,7 @@ const page = {
         return { ok: true, name: cleanName, cart: cartView() };
     },
 
-    /** Stores a demo order for the current cart and empties it. Nothing is charged or sent. */
+    /** Stores a demo order for the current cart and empties it. No payment is taken and no order is sent anywhere. */
     placeDemoOrder({ name, expectedVersion } = {}) {
         const check = page.checkDemoOrder({ name, expectedVersion });
         if (!check.ok) {
@@ -596,7 +596,7 @@ const page = {
         renderCart();
         demoOrderResult.textContent =
             `Demo order ${latestOrder.orderId} for ${latestOrder.name}: ${itemsText(latestOrder.itemCount)}, total ${latestOrder.total}. ` +
-            'This is a demo: no payment was taken and nothing was sent.';
+            'This is a demo: no payment was taken and no order was sent anywhere.';
         demoOrderResult.classList.remove('hidden');
         announce(`Demo order ${latestOrder.orderId} placed. The cart is now empty.`);
         return { ok: true, order: latestOrder, cart: cartView() };
@@ -643,7 +643,7 @@ cartLinesEl.addEventListener('click', (e) => {
     restoreFocus(action, id);
 });
 
-// Demo order: nothing is charged, nothing is sent
+// Demo order: no payment is taken and no order is sent anywhere
 demoOrderForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const nameInput = document.getElementById('demoOrderName');
