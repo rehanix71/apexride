@@ -117,8 +117,9 @@
             placeholder='Try: "cheap engine parts under $200 for my hatchback"'
             class="ar-input ar-input-lg pl-12">
         </div>
-        <button id="aiSearchBtn" type="button" class="ar-btn ar-btn-primary ar-btn-lg">Ask AI</button>
+        <button id="aiSearchBtn" type="button" class="ar-btn ar-btn-primary ar-btn-lg" aria-describedby="aiSearchHint">Quick AI search</button>
       </div>
+      <p id="aiSearchHint" class="mt-2 text-sm text-muted">Free for everyone. Turns your sentence into filters.</p>
       <div id="aiSearchStatus" class="hidden" role="status" aria-live="polite"></div>
 
       <div class="mt-4 pt-4 border-t border-line grid grid-cols-2 gap-3 md:grid-cols-[2fr_1.2fr_1fr_1.1fr_1.3fr]">
@@ -225,8 +226,8 @@
   <section id="assistant" class="assistant max-w-7xl mx-auto px-4 sm:px-6 pt-6" aria-labelledby="assistant-heading">
     <div class="ar-card p-5">
       <h2 id="assistant-heading" class="text-xl font-bold">Ask ApexRide</h2>
-      <p class="mt-2 text-sm text-muted">Ask which parts fit your car, whether a part needs fitting and how long it takes, or let the assistant fill your cart and place a demo order.</p>
-      <p class="assistant-note mt-2 text-sm text-muted">No payment is taken and no order is sent anywhere. Your chat messages, and the page data the assistant reads, go to the AI provider you pick in the settings below. You confirm a demo order before it is placed.</p>
+      <p class="mt-2 text-sm text-muted">Can answer questions, fill your cart and place a demo order. Needs your own free AI key (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline text-accent">Google AI Studio is free</a>).</p>
+      <p class="assistant-note mt-1 text-xs text-muted">No payment is taken and no order is sent anywhere. Your chat messages go to the AI provider you pick.</p>
       <p id="assistant-status" class="mt-2 text-sm text-fg" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>

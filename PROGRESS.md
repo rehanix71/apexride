@@ -72,6 +72,7 @@ See also: [FLOW.md](FLOW.md) (diagrams) and [docs/flow-live.html](docs/flow-live
 - **The AI answer is trusted as-is.** `api/ai-search.js` parses the model's JSON but does not check each field; `applyAiFilters` in the browser does clamp category, rating and sort to valid values.
 - **Contact form does not send anything.** There is no email backend.
 - **Ratings are demo data.** They come from the product list, not from real customers.
+- **The Google AI Studio model is set by an override.** `site.js` changes the runtime's exported `API_KEY_PROVIDERS` list to `models/gemini-flash-lite-latest` before boot, because the runtime has no setting for it. A runtime update that copies or renames that list would undo it (a test catches a rename).
 - **Tailwind is loaded from its CDN.** That is fine for a student project but is slower than a built CSS file, and Tailwind prints a warning about it in the console.
 
 ---
