@@ -1051,6 +1051,19 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * The settings hint is hidden only while it repeats the chat bubble's setup help.
+   * Errors such as a wrong key or a rate limit stay visible.
+   */
+  static async testSetupHelpShowsOnce() {
+    const bubble = "ApexRide Assistant\n\nTo start, add an AI provider key. In ⚙ AI model settings, choose a provider.";
+    assert.equal(AssistantMount.isSetupRepeat("To start, add an AI provider key. In ⚙ AI model settings, choose a provider.", bubble), true);
+    assert.equal(AssistantMount.isSetupRepeat("API key is required. Paste your key above to continue.", bubble), false);
+    assert.equal(AssistantMount.isSetupRepeat("Rate limit reached. Try again in a minute.", bubble), false);
+    assert.equal(AssistantMount.isSetupRepeat("", bubble), false);
+    assert.equal(AssistantMount.isSetupRepeat("   ", bubble), false);
+  }
+
+  /**
    * An approved order succeeds, moves no focus, and stores the same record as the
    * page's own order form, except for its order number.
    */
@@ -1190,6 +1203,7 @@ test("other chat forms with several actions get the runtime's dialog", Agentifie
 test("the consent card gets focus, and focus then returns to the chat", AgentifiedSiteTest.testConsentFocusesTheCardThenTheChat);
 test("a visitor typing in the page's form keeps focus when a consent card appears", AgentifiedSiteTest.testConsentLeavesFocusInThePage);
 test("the chat asks for a key only when the site needs one from the visitor", AgentifiedSiteTest.testNeedsKey);
+test("the setup help shows once, and errors stay visible", AgentifiedSiteTest.testSetupHelpShowsOnce);
 // This one changes the page for good, so it runs last.
 test("an approved order stores the same record as the page's form", AgentifiedSiteTest.testApprovedIrreversibleCall);
 test("the chat box and AI model settings are not a login form", testAssistantFieldsAreNotALogin);

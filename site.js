@@ -125,6 +125,44 @@ export class AssistantMount {
   }
 
   /**
+   * Tell whether a settings hint only repeats the setup help that the first chat bubble
+   * already shows. Errors (a wrong key, a rate limit) have other words, so they stay.
+   *
+   * :param hintText: The text of the hint under AI model settings.
+   * :param bubbleText: The text of the first chat bubble.
+   * :return: True when the hint is not empty and the bubble already says it.
+   */
+  static isSetupRepeat(hintText, bubbleText) {
+    const hint = String(hintText || "").trim();
+    return hint.length > 0 && String(bubbleText || "").includes(hint);
+  }
+
+  /**
+   * Keep the setup help in one place, the first chat bubble: hide the hint under AI model
+   * settings while it says the same thing, and show it again when it says anything else.
+   *
+   * :param root: The assistant's root element, #agent-app.
+   * :return: The observer, or null when the runtime drew no hint or no bubble.
+   */
+  static hideSetupRepeat(root) {
+    const hint = root.querySelector("#ns-profile-hint");
+    const bubble = root.querySelector("#ns-msgs .ns-msg.bot");
+    if (!hint || !bubble) {
+      return null;
+    }
+    const update = () => {
+      const repeat = AssistantMount.isSetupRepeat(hint.textContent, bubble.textContent);
+      if (hint.hidden !== repeat) {
+        hint.hidden = repeat;
+      }
+    };
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(hint, {childList: true, characterData: true, subtree: true});
+    return observer;
+  }
+
+  /**
    * Boot the runtime and report the result in the status line.
    *
    * :return: The runtime engine, or null when boot failed.
@@ -146,15 +184,17 @@ export class AssistantMount {
       AssistantMount.protectFields(app);
       AssistantMount.watchNewFields(app);
       ChatSizing.install(app, EnterKey);
+      AssistantMount.hideSetupRepeat(app);
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
-      status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+      // The first chat bubble already explains how to add a key, so the status line
+      // says nothing then. It still reports "connected" and load errors.
+      status.textContent = needsKey ? "" : "Assistant connected to this page.";
+      status.hidden = needsKey;
       if (!needsKey) {
         AssistantMount.greet();
       }
