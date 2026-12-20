@@ -3,51 +3,51 @@
 // ==========================================
 let products = [
     // ---------------- ENGINE ----------------
-    { id: "PRD-101", name: "Turbo Boost Kit V2", category: "Engine", price: 350, rating: 4.8, description: "High performance turbo kit for extra horsepower." },
-    { id: "PRD-102", name: "Cold Air Intake System", category: "Engine", price: 210, rating: 4.6, description: "Increases airflow for better throttle response." },
-    { id: "PRD-103", name: "ECU Performance Chip", category: "Engine", price: 180, rating: 4.4, description: "Remaps engine parameters for optimized power." },
-    { id: "PRD-104", name: "Supercharger Pulley Kit", category: "Engine", price: 620, rating: 4.7, description: "Boosts supercharger RPM for more horsepower." },
-    { id: "PRD-105", name: "High-Flow Fuel Injectors", category: "Engine", price: 340, rating: 4.5, description: "Precision injectors for consistent fueling." },
-    { id: "PRD-106", name: "Performance Radiator", category: "Engine", price: 275, rating: 4.6, description: "Aluminum radiator with improved cooling." },
-    { id: "PRD-107", name: "Racing Spark Plug Set", category: "Engine", price: 65, rating: 4.3, description: "Iridium spark plugs for efficient combustion." },
+    { id: "PRD-101", name: "Turbo Boost Kit V2", category: "Engine", price: 350, description: "High performance turbo kit for extra horsepower.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 8, inStock: true },
+    { id: "PRD-102", name: "Cold Air Intake System", category: "Engine", price: 210, description: "Increases airflow for better throttle response.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 1.5, inStock: true },
+    { id: "PRD-103", name: "ECU Performance Chip", category: "Engine", price: 180, description: "Remaps engine parameters for optimized power.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
+    { id: "PRD-104", name: "Supercharger Pulley Kit", category: "Engine", price: 620, description: "Boosts supercharger RPM for more horsepower.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 3, inStock: false },
+    { id: "PRD-105", name: "High-Flow Fuel Injectors", category: "Engine", price: 340, description: "Precision injectors for consistent fueling.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2.5, inStock: true },
+    { id: "PRD-106", name: "Performance Radiator", category: "Engine", price: 275, description: "Aluminum radiator with improved cooling.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 3, inStock: true },
+    { id: "PRD-107", name: "Racing Spark Plug Set", category: "Engine", price: 65, description: "Iridium spark plugs for efficient combustion.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
 
     // ---------------- EXHAUST ----------------
-    { id: "PRD-201", name: "Sport Exhaust System", category: "Exhaust", price: 450, rating: 4.9, description: "Deep aggressive sound with better flow." },
-    { id: "PRD-202", name: "Cat-Back Exhaust Kit", category: "Exhaust", price: 480, rating: 4.7, description: "Full cat-back setup for improved flow." },
-    { id: "PRD-203", name: "Titanium Muffler", category: "Exhaust", price: 390, rating: 4.8, description: "Lightweight titanium muffler, deep tone." },
-    { id: "PRD-204", name: "Dual Exhaust Tips", category: "Exhaust", price: 85, rating: 4.2, description: "Chrome dual-tip finish, sportier rear look." },
-    { id: "PRD-205", name: "Headers & Manifold Kit", category: "Exhaust", price: 410, rating: 4.6, description: "Equal-length headers for better scavenging." },
-    { id: "PRD-206", name: "Exhaust Valve Controller", category: "Exhaust", price: 150, rating: 4.4, description: "Electronic valve control, switchable modes." },
+    { id: "PRD-201", name: "Sport Exhaust System", category: "Exhaust", price: 450, description: "Deep aggressive sound with better flow.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 3, inStock: true },
+    { id: "PRD-202", name: "Cat-Back Exhaust Kit", category: "Exhaust", price: 480, description: "Full cat-back setup for improved flow.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 2.5, inStock: false },
+    { id: "PRD-203", name: "Titanium Muffler", category: "Exhaust", price: 390, description: "Lightweight titanium muffler, deep tone.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 2, inStock: true },
+    { id: "PRD-204", name: "Dual Exhaust Tips", category: "Exhaust", price: 85, description: "Chrome dual-tip finish, sportier rear look.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
+    { id: "PRD-205", name: "Headers & Manifold Kit", category: "Exhaust", price: 410, description: "Equal-length headers for better scavenging.", fits: ["sedan"], needsFitting: true, fittingHours: 6, inStock: false },
+    { id: "PRD-206", name: "Exhaust Valve Controller", category: "Exhaust", price: 150, description: "Electronic valve control, switchable modes.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 2, inStock: true },
 
     // ---------------- LIGHTING ----------------
-    { id: "PRD-301", name: "LED Headlights Pro", category: "Lighting", price: 120, rating: 4.5, description: "Ultra bright LED conversion kit." },
-    { id: "PRD-302", name: "Underglow LED Kit", category: "Lighting", price: 95, rating: 4.3, description: "App-controlled RGB underglow lighting." },
-    { id: "PRD-303", name: "Sequential Tail Lights", category: "Lighting", price: 220, rating: 4.6, description: "Smooth sequential turn signal tail lights." },
-    { id: "PRD-304", name: "Fog Light Upgrade Kit", category: "Lighting", price: 110, rating: 4.4, description: "High-visibility fog lights for low-light driving." },
-    { id: "PRD-305", name: "Interior Ambient Lighting", category: "Lighting", price: 60, rating: 4.2, description: "Customizable multi-color interior light strips." },
-    { id: "PRD-306", name: "HID Xenon Conversion Kit", category: "Lighting", price: 140, rating: 4.5, description: "Bright xenon output, daylight-white tone." },
+    { id: "PRD-301", name: "LED Headlights Pro", category: "Lighting", price: 120, description: "Ultra bright LED conversion kit.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
+    { id: "PRD-302", name: "Underglow LED Kit", category: "Lighting", price: 95, description: "App-controlled RGB underglow lighting.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2, inStock: true },
+    { id: "PRD-303", name: "Sequential Tail Lights", category: "Lighting", price: 220, description: "Smooth sequential turn signal tail lights.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 1, inStock: true },
+    { id: "PRD-304", name: "Fog Light Upgrade Kit", category: "Lighting", price: 110, description: "High-visibility fog lights for low-light driving.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 1.5, inStock: false },
+    { id: "PRD-305", name: "Interior Ambient Lighting", category: "Lighting", price: 60, description: "Customizable multi-color interior light strips.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
+    { id: "PRD-306", name: "HID Xenon Conversion Kit", category: "Lighting", price: 140, description: "Bright xenon output, daylight-white tone.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 1.5, inStock: true },
 
     // ---------------- BODY ----------------
-    { id: "PRD-401", name: "Carbon Fiber Spoiler", category: "Body", price: 299, rating: 4.2, description: "Aerodynamic lightweight rear spoiler." },
-    { id: "PRD-402", name: "Carbon Fiber Hood", category: "Body", price: 750, rating: 4.6, description: "Lightweight carbon fiber hood, reduces weight." },
-    { id: "PRD-403", name: "Front Splitter Kit", category: "Body", price: 260, rating: 4.5, description: "Aggressive front splitter improves aero." },
-    { id: "PRD-404", name: "Side Skirt Extensions", category: "Body", price: 190, rating: 4.3, description: "Sleek side skirts, lowers visual stance." },
-    { id: "PRD-405", name: "Widebody Fender Flares", category: "Body", price: 420, rating: 4.6, description: "Bolt-on flares, wider aggressive stance." },
-    { id: "PRD-406", name: "Custom Grille Insert", category: "Body", price: 130, rating: 4.2, description: "Mesh grille insert, sportier front-end look." },
+    { id: "PRD-401", name: "Carbon Fiber Spoiler", category: "Body", price: 299, description: "Aerodynamic lightweight rear spoiler.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 1.5, inStock: true },
+    { id: "PRD-402", name: "Carbon Fiber Hood", category: "Body", price: 750, description: "Lightweight carbon fiber hood, reduces weight.", fits: ["sedan"], needsFitting: true, fittingHours: 2, inStock: false },
+    { id: "PRD-403", name: "Front Splitter Kit", category: "Body", price: 260, description: "Aggressive front splitter improves aero.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 1, inStock: true },
+    { id: "PRD-404", name: "Side Skirt Extensions", category: "Body", price: 190, description: "Sleek side skirts, lowers visual stance.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 2, inStock: true },
+    { id: "PRD-405", name: "Widebody Fender Flares", category: "Body", price: 420, description: "Bolt-on flares, wider aggressive stance.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 4, inStock: false },
+    { id: "PRD-406", name: "Custom Grille Insert", category: "Body", price: 130, description: "Mesh grille insert, sportier front-end look.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
 
     // ---------------- BRAKES ----------------
-    { id: "PRD-501", name: "Ceramic Brake Pads", category: "Brakes", price: 85, rating: 3.9, description: "Low dust, noise-free stopping power." },
-    { id: "PRD-502", name: "Racing Brake Pads", category: "Brakes", price: 95, rating: 4.9, description: "High-heat racing pads, superior stopping." },
-    { id: "PRD-503", name: "Slotted Brake Rotors", category: "Brakes", price: 220, rating: 4.7, description: "Slotted rotors improve heat dissipation." },
-    { id: "PRD-504", name: "Big Brake Caliper Kit", category: "Brakes", price: 890, rating: 4.8, description: "6-piston caliper upgrade for track days." },
-    { id: "PRD-505", name: "Stainless Brake Lines", category: "Brakes", price: 75, rating: 4.4, description: "Braided steel lines, firmer pedal feel." },
+    { id: "PRD-501", name: "Ceramic Brake Pads", category: "Brakes", price: 85, description: "Low dust, noise-free stopping power.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 1.5, inStock: true },
+    { id: "PRD-502", name: "Racing Brake Pads", category: "Brakes", price: 95, description: "High-heat racing pads, superior stopping.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 1.5, inStock: true },
+    { id: "PRD-503", name: "Slotted Brake Rotors", category: "Brakes", price: 220, description: "Slotted rotors improve heat dissipation.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2, inStock: true },
+    { id: "PRD-504", name: "Big Brake Caliper Kit", category: "Brakes", price: 890, description: "6-piston caliper upgrade for track days.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 5, inStock: false },
+    { id: "PRD-505", name: "Stainless Brake Lines", category: "Brakes", price: 75, description: "Braided steel lines, firmer pedal feel.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2, inStock: true },
 
     // ---------------- SUSPENSION ----------------
-    { id: "PRD-601", name: "Coilover Suspension Kit", category: "Suspension", price: 680, rating: 4.8, description: "Fully adjustable coilovers, precise handling." },
-    { id: "PRD-602", name: "Sport Lowering Springs", category: "Suspension", price: 240, rating: 4.5, description: "Lowers center of gravity, sharper handling." },
-    { id: "PRD-603", name: "Adjustable Sway Bar Kit", category: "Suspension", price: 195, rating: 4.4, description: "Reduces body roll, confident cornering." },
-    { id: "PRD-604", name: "Strut Tower Brace", category: "Suspension", price: 130, rating: 4.3, description: "Adds chassis rigidity, precise steering." },
-    { id: "PRD-605", name: "Performance Bushings Set", category: "Suspension", price: 85, rating: 4.2, description: "Polyurethane bushings, tighter response." },
+    { id: "PRD-601", name: "Coilover Suspension Kit", category: "Suspension", price: 680, description: "Fully adjustable coilovers, precise handling.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 5, inStock: true },
+    { id: "PRD-602", name: "Sport Lowering Springs", category: "Suspension", price: 240, description: "Lowers center of gravity, sharper handling.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 4, inStock: true },
+    { id: "PRD-603", name: "Adjustable Sway Bar Kit", category: "Suspension", price: 195, description: "Reduces body roll, confident cornering.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2.5, inStock: false },
+    { id: "PRD-604", name: "Strut Tower Brace", category: "Suspension", price: 130, description: "Adds chassis rigidity, precise steering.", fits: ["hatchback", "sedan"], needsFitting: false, fittingHours: 0, inStock: true },
+    { id: "PRD-605", name: "Performance Bushings Set", category: "Suspension", price: 85, description: "Polyurethane bushings, tighter response.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 6, inStock: true },
 ];
 
 // ==========================================
@@ -71,20 +71,20 @@ const updateStats = (data) => {
     const totalPrice = data.reduce((sum, item) => sum + Number(item.price), 0);
     const avgPrice = data.length ? (totalPrice / data.length).toFixed(2) : 0;
 
-    // 2. Array Method: reduce() - Total Rating calc
-    const totalRating = data.reduce((sum, item) => sum + Number(item.rating), 0);
-    const avgRating = data.length ? (totalRating / data.length).toFixed(1) : 0;
-
-    // 3. Array Method: every() - Check if all products have valid ratings
-    const allValidRatings = data.every(item => item.rating > 0);
-    
-    // 4. Array Method: some() - Check if any product is premium (>$400)
-    const hasPremium = data.some(item => item.price > 400);
+    // 2. Array Method: filter() - Count products that are in stock
+    const inStockCount = data.filter(item => item.inStock).length;
 
     document.getElementById('statTotal').innerText = data.length;
     document.getElementById('statAvgPrice').innerText = `$${avgPrice}`;
-    document.getElementById('statAvgRating').innerText = `${avgRating} ${allValidRatings ? '⭐' : ''}`;
+    document.getElementById('statInStock').innerText = inStockCount;
 };
+
+// Small text for the card: which cars it fits, fitting time, stock.
+const FIT_LABELS = { hatchback: 'Hatchback', sedan: 'Sedan', SUV: 'SUV' };
+const fitsText = (fits) => fits.map(f => FIT_LABELS[f] || f).join(', ');
+const fittingText = (product) => product.needsFitting
+    ? `Needs fitting: about ${product.fittingHours} h`
+    : 'No fitting needed';
 
 
 // ==========================================
@@ -124,10 +124,15 @@ const renderProducts = (data) => {
                     <h3 class="text-lg font-bold leading-snug">${safeName}</h3>
                     <p class="text-muted text-sm mt-1 mb-5 min-h-[2.5rem]">${escapeHtml(pDesc)}</p>
 
+                    <ul class="text-xs text-muted space-y-1 mb-4">
+                        <li>Fits: ${escapeHtml(fitsText(product.fits))}</li>
+                        <li>${escapeHtml(fittingText(product))}</li>
+                    </ul>
+
                     <div class="mt-auto flex justify-between items-end mb-4">
                         <span class="text-2xl font-extrabold">$${escapeHtml(priceStr)}</span>
-                        <span class="text-sm text-muted">
-                            <span class="text-amber-400" aria-hidden="true">&#9733;</span> ${escapeHtml(product.rating)}<span class="sr-only"> out of 5</span>
+                        <span class="text-xs font-semibold ${product.inStock ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">
+                            ${product.inStock ? 'In stock' : 'Out of stock'}
                         </span>
                     </div>
 
@@ -152,7 +157,7 @@ window.applyFilters = () => {
     let searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
     let category = document.getElementById('categoryFilter').value;
     let maxPrice = document.getElementById('maxPriceFilter').value;
-    let minRating = document.getElementById('ratingFilter').value;
+    let carType = document.getElementById('fitsFilter').value;
     let sortBy = document.getElementById('sortFilter').value;
 
     // 6. Array Method: filter() - Chaining multiple conditions
@@ -163,9 +168,9 @@ window.applyFilters = () => {
         
         let matchesCategory = category === 'All' || item.category === category;
         let matchesPrice = maxPrice === '' || item.price <= Number(maxPrice);
-        let matchesRating = item.rating >= Number(minRating);
+        let matchesCar = carType === 'All' || item.fits.includes(carType);
 
-        return matchesSearch && matchesCategory && matchesPrice && matchesRating;
+        return matchesSearch && matchesCategory && matchesPrice && matchesCar;
     });
 
     // 7. Array Method: sort() - Sorting by different parameters
@@ -173,8 +178,8 @@ window.applyFilters = () => {
         filteredData.sort((a, b) => a.price - b.price);
     } else if (sortBy === 'priceHighLow') {
         filteredData.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'ratingHighLow') {
-        filteredData.sort((a, b) => b.rating - a.rating);
+    } else if (sortBy === 'nameAZ') {
+        filteredData.sort((a, b) => a.name.localeCompare(b.name));
     }
 
     syncCategoryChips(category); // highlight the matching quick-category button
@@ -190,6 +195,8 @@ const addForm = document.getElementById('addForm');
 
 window.openAddModal = () => {
     addForm.reset();
+    document.querySelectorAll('input[name="addFits"]').forEach(box => box.setCustomValidity(''));
+    document.getElementById('addFittingHours').setCustomValidity('');
     addModal.classList.remove('hidden');
     document.getElementById('addName').focus();
 };
@@ -197,9 +204,59 @@ window.openAddModal = () => {
 document.getElementById('closeAddModalBtn').addEventListener('click', () => addModal.classList.add('hidden'));
 document.getElementById('cancelAddBtn').addEventListener('click', () => addModal.classList.add('hidden'));
 
+// Reads fits / needsFitting / fittingHours / inStock from the Add or Edit form.
+// prefix is 'add' or 'edit'. Returns null (and shows the browser's message)
+// when the input is not valid.
+const readFittingFields = (prefix) => {
+    const fitBoxes = [...document.querySelectorAll(`input[name="${prefix}Fits"]`)];
+    const fits = fitBoxes.filter(box => box.checked).map(box => box.value);
+    const needsFitting = document.getElementById(`${prefix}NeedsFitting`).checked;
+    const hoursInput = document.getElementById(`${prefix}FittingHours`);
+    const fittingHours = needsFitting ? Number(hoursInput.value) : 0;
+
+    fitBoxes[0].setCustomValidity(fits.length ? '' : 'Pick at least one car type.');
+    hoursInput.setCustomValidity(needsFitting && !(fittingHours > 0)
+        ? 'Enter the fitting time in hours (more than 0).' : '');
+    if (!fits.length) { fitBoxes[0].reportValidity(); return null; }
+    if (needsFitting && !(fittingHours > 0)) { hoursInput.reportValidity(); return null; }
+
+    return {
+        fits,
+        needsFitting,
+        fittingHours,
+        inStock: document.getElementById(`${prefix}InStock`).checked
+    };
+};
+
+// Fills the Add or Edit form's new fields from a product.
+const fillFittingFields = (prefix, product) => {
+    document.querySelectorAll(`input[name="${prefix}Fits"]`).forEach(box => {
+        box.checked = product.fits.includes(box.value);
+        box.setCustomValidity('');
+    });
+    document.getElementById(`${prefix}NeedsFitting`).checked = product.needsFitting;
+    const hoursInput = document.getElementById(`${prefix}FittingHours`);
+    hoursInput.value = product.fittingHours;
+    hoursInput.setCustomValidity('');
+    document.getElementById(`${prefix}InStock`).checked = product.inStock;
+};
+
+// A custom message blocks the next submit, so clear it as soon as the
+// visitor changes anything; readFittingFields checks again on submit.
+[['add', 'addForm'], ['edit', 'updateForm']].forEach(([prefix, formId]) => {
+    const clear = () => {
+        document.querySelectorAll(`input[name="${prefix}Fits"]`).forEach(box => box.setCustomValidity(''));
+        document.getElementById(`${prefix}FittingHours`).setCustomValidity('');
+    };
+    document.getElementById(formId).addEventListener('input', clear);
+    document.getElementById(formId).addEventListener('change', clear);
+});
+
 addForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    
+    const fitting = readFittingFields('add');
+    if (!fitting) return;
+
     // Generate a random ID that no other product already uses
     let newId;
     do {
@@ -211,8 +268,8 @@ addForm.addEventListener('submit', (e) => {
         name: document.getElementById('addName').value.trim(),
         category: document.getElementById('addCategory').value,
         price: Number(document.getElementById('addPrice').value),
-        rating: Number(document.getElementById('addRating').value),
-        description: document.getElementById('addDescription').value.trim()
+        description: document.getElementById('addDescription').value.trim(),
+        ...fitting
     };
 
     products.push(newProduct); // Array Push
@@ -236,8 +293,8 @@ window.openEditModal = (id) => {
         document.getElementById('editName').value = productToEdit.name;
         document.getElementById('editCategory').value = productToEdit.category;
         document.getElementById('editPrice').value = productToEdit.price;
-        document.getElementById('editRating').value = productToEdit.rating;
         document.getElementById('editDescription').value = productToEdit.description;
+        fillFittingFields('edit', productToEdit);
         
         updateModal.classList.remove('hidden');
         document.getElementById('editName').focus();
@@ -250,7 +307,9 @@ document.getElementById('cancelEditBtn').addEventListener('click', () => updateM
 updateForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const id = document.getElementById('editId').value;
-    
+    const fitting = readFittingFields('edit');
+    if (!fitting) return;
+
     // Update object directly
     products = products.map(p => {
         if (p.id === id) {
@@ -259,8 +318,8 @@ updateForm.addEventListener('submit', (e) => {
                 name: document.getElementById('editName').value.trim(),
                 category: document.getElementById('editCategory').value,
                 price: Number(document.getElementById('editPrice').value),
-                rating: Number(document.getElementById('editRating').value),
-                description: document.getElementById('editDescription').value.trim()
+                description: document.getElementById('editDescription').value.trim(),
+                ...fitting
             };
         }
         return p;

@@ -55,12 +55,17 @@
 
 <main id="main" class="flex-1">
 
+  <!-- Demo notice -->
+  <p role="note" class="border-b border-line bg-card px-4 py-2 text-center text-sm text-muted">
+    <strong class="text-fg">Demo store:</strong> sample products, prices and fitting data. No real orders or payments.
+  </p>
+
   <!-- Hero -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-8 sm:pt-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
     <div>
       <p class="ar-eyebrow">Parts Catalog</p>
       <h1 class="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight">Find the right part for your build.</h1>
-      <p class="mt-4 max-w-xl text-muted">Search with AI, filter by category, price and rating, and manage the inventory.</p>
+      <p class="mt-4 max-w-xl text-muted">Search with AI, filter by category, price and car type, and manage the inventory.</p>
     </div>
     <button type="button" onclick="window.openAddModal()" class="ar-btn ar-btn-primary ar-btn-lg self-start md:self-auto">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Add New Product
@@ -104,7 +109,7 @@
           <label for="aiSearchInput" class="sr-only">Describe the part you need</label>
           <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-accent"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.94 14.06 8 20l-1.94-5.94L0 12l6.06-1.94L8 4l1.94 6.06L16 12z" transform="translate(2 -1) scale(.9)"/><path d="M19 2v4M17 4h4"/></svg></span>
           <input type="text" id="aiSearchInput" autocomplete="off"
-            placeholder='Try: "cheap engine parts under $200 with good rating"'
+            placeholder='Try: "cheap engine parts under $200 for my hatchback"'
             class="ar-input ar-input-lg pl-12">
         </div>
         <button id="aiSearchBtn" type="button" class="ar-btn ar-btn-primary ar-btn-lg">Ask AI</button>
@@ -136,12 +141,12 @@
           <input type="number" id="maxPriceFilter" oninput="window.applyFilters()" placeholder="e.g. 500" min="0" class="ar-input">
         </div>
         <div>
-          <label for="ratingFilter" class="ar-label">Min Rating</label>
-          <select id="ratingFilter" onchange="window.applyFilters()" class="ar-input">
-            <option value="0">All Ratings</option>
-            <option value="4">4+ Stars</option>
-            <option value="3">3+ Stars</option>
-            <option value="2">2+ Stars</option>
+          <label for="fitsFilter" class="ar-label">Fits my car</label>
+          <select id="fitsFilter" onchange="window.applyFilters()" class="ar-input">
+            <option value="All">Any car</option>
+            <option value="hatchback">Hatchback</option>
+            <option value="sedan">Sedan</option>
+            <option value="SUV">SUV</option>
           </select>
         </div>
         <div>
@@ -150,7 +155,7 @@
             <option value="default">Default</option>
             <option value="priceLowHigh">Price: Low to High</option>
             <option value="priceHighLow">Price: High to Low</option>
-            <option value="ratingHighLow">Rating: High to Low</option>
+            <option value="nameAZ">Name: A to Z</option>
           </select>
         </div>
       </div>
@@ -177,8 +182,8 @@
         <div class="ar-card flex items-center gap-4 p-5">
           <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
           <div>
-            <p class="text-xs text-muted">Average rating</p>
-            <p class="text-2xl font-extrabold" id="statAvgRating">0</p>
+            <p class="text-xs text-muted">In stock</p>
+            <p class="text-2xl font-extrabold" id="statInStock">0</p>
           </div>
         </div>
     </div>
@@ -221,16 +226,26 @@
               <option value="Suspension">Suspension</option>
         </select>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label for="addPrice" class="ar-label">Price ($)</label>
-          <input id="addPrice" type="number" min="1" placeholder="e.g. 299" required class="ar-input">
+      <div>
+        <label for="addPrice" class="ar-label">Price ($)</label>
+        <input id="addPrice" type="number" min="1" placeholder="e.g. 299" required class="ar-input">
+      </div>
+      <fieldset>
+        <legend class="ar-label">Fits</legend>
+        <div class="flex flex-wrap gap-4 text-sm">
+          <label class="inline-flex items-center gap-2"><input type="checkbox" name="addFits" value="hatchback"> Hatchback</label>
+          <label class="inline-flex items-center gap-2"><input type="checkbox" name="addFits" value="sedan"> Sedan</label>
+          <label class="inline-flex items-center gap-2"><input type="checkbox" name="addFits" value="SUV"> SUV</label>
         </div>
+      </fieldset>
+      <div class="grid grid-cols-2 gap-3 items-end">
+        <label class="inline-flex items-center gap-2 text-sm pb-3"><input id="addNeedsFitting" type="checkbox"> Needs fitting</label>
         <div>
-          <label for="addRating" class="ar-label">Rating (1-5)</label>
-          <input id="addRating" type="number" min="1" max="5" step="0.1" placeholder="e.g. 4.5" required class="ar-input">
+          <label for="addFittingHours" class="ar-label">Fitting hours</label>
+          <input id="addFittingHours" type="number" min="0" step="0.5" value="0" class="ar-input">
         </div>
       </div>
+      <label class="inline-flex items-center gap-2 text-sm"><input id="addInStock" type="checkbox" checked> In stock</label>
       <div>
         <label for="addDescription" class="ar-label">Description</label>
         <textarea id="addDescription" rows="3" placeholder="Brief product description..." required class="ar-input"></textarea>
@@ -267,16 +282,26 @@
               <option value="Suspension">Suspension</option>
         </select>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label for="editPrice" class="ar-label">Price ($)</label>
-          <input id="editPrice" type="number" min="1" required class="ar-input">
+      <div>
+        <label for="editPrice" class="ar-label">Price ($)</label>
+        <input id="editPrice" type="number" min="1" required class="ar-input">
+      </div>
+      <fieldset>
+        <legend class="ar-label">Fits</legend>
+        <div class="flex flex-wrap gap-4 text-sm">
+          <label class="inline-flex items-center gap-2"><input type="checkbox" name="editFits" value="hatchback"> Hatchback</label>
+          <label class="inline-flex items-center gap-2"><input type="checkbox" name="editFits" value="sedan"> Sedan</label>
+          <label class="inline-flex items-center gap-2"><input type="checkbox" name="editFits" value="SUV"> SUV</label>
         </div>
+      </fieldset>
+      <div class="grid grid-cols-2 gap-3 items-end">
+        <label class="inline-flex items-center gap-2 text-sm pb-3"><input id="editNeedsFitting" type="checkbox"> Needs fitting</label>
         <div>
-          <label for="editRating" class="ar-label">Rating (1-5)</label>
-          <input id="editRating" type="number" min="1" max="5" step="0.1" required class="ar-input">
+          <label for="editFittingHours" class="ar-label">Fitting hours</label>
+          <input id="editFittingHours" type="number" min="0" step="0.5" value="0" class="ar-input">
         </div>
       </div>
+      <label class="inline-flex items-center gap-2 text-sm"><input id="editInStock" type="checkbox" checked> In stock</label>
       <div>
         <label for="editDescription" class="ar-label">Description</label>
         <textarea id="editDescription" rows="3" required class="ar-input"></textarea>
