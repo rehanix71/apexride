@@ -77,6 +77,53 @@ export class AssistantMount {
     return changed;
   }
 
+  // Input types that can offer saved logins or autofill. Checkboxes, radios and buttons
+  // cannot, so they keep the runtime's attributes.
+  static TEXT_INPUT_TYPES = new Set(["", "text", "search", "email", "tel", "url", "number", "date", "time"]);
+
+  /**
+   * Mark a field the assistant drew, and every field inside it, as not a login. A field
+   * that is already marked (such as the API key, with "new-password") is left as it is.
+   *
+   * :param node: An element the runtime added, such as a chat form.
+   * :return: The fields it changed.
+   */
+  static protectAddedFields(node) {
+    if (!node || node.nodeType !== 1) {
+      return [];
+    }
+    const found = [node, ...node.querySelectorAll("input"), ...node.querySelectorAll("textarea"), ...node.querySelectorAll("select")];
+    const fields = found.filter((field) => {
+      if (!["INPUT", "TEXTAREA", "SELECT"].includes(field.tagName) || field.getAttribute("data-form-type") !== null) {
+        return false;
+      }
+      return field.tagName !== "INPUT" || AssistantMount.TEXT_INPUT_TYPES.has((field.getAttribute("type") || "").toLowerCase());
+    });
+    for (const field of fields) {
+      field.setAttribute("autocomplete", "off");
+      for (const [name, value] of Object.entries(AssistantMount.NOT_A_LOGIN)) {
+        field.setAttribute(name, value);
+      }
+    }
+    return fields;
+  }
+
+  /**
+   * Keep marking the fields the assistant draws later, such as a name field in a chat form.
+   *
+   * :param root: The element the runtime mounted in.
+   * :return: The MutationObserver.
+   */
+  static watchNewFields(root) {
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach(AssistantMount.protectAddedFields);
+      }
+    });
+    observer.observe(root, {childList: true, subtree: true});
+    return observer;
+  }
+
   /**
    * Boot the runtime and report the result in the status line.
    *
@@ -88,12 +135,17 @@ export class AssistantMount {
     try {
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
+      const { EnterKey } = await import("./runtime/enter-key.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
-      // First, before anything else can fail: keep saved logins out of the chat fields.
-      AssistantMount.protectFields(document.querySelector("#agent-app"));
+      // First, before anything else can fail: keep saved logins out of the chat fields,
+      // now and in the chat forms the assistant draws later.
+      const app = document.querySelector("#agent-app");
+      AssistantMount.protectFields(app);
+      AssistantMount.watchNewFields(app);
+      ChatSizing.install(app, EnterKey);
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
@@ -362,6 +414,153 @@ export class AssistantMount {
     if (document.activeElement === document.body || document.activeElement === null) {
       document.querySelector("#ns-input")?.focus();
     }
+  }
+}
+
+/**
+ * Makes the chat fit its content. The message list grows with the messages up to 60vh
+ * (assistant.css) and keeps the newest one in view. The request box grows to five lines.
+ *
+ * The runtime draws a one-line <input>, which cannot wrap. This puts a <textarea> in its
+ * place and points the input's value at it, so the runtime's own send, steer and clear
+ * code reads and empties the textarea. runtime/ is never edited.
+ */
+export class ChatSizing {
+  // Most lines the request box shows before it scrolls.
+  static MAX_LINES = 5;
+  // Pixels from the bottom that still count as reading the newest message.
+  static NEAR_BOTTOM = 48;
+
+  /**
+   * Install the growing request box and the scroll to the newest message.
+   *
+   * :param root: The element the runtime mounted in.
+   * :param EnterKey: runtime/enter-key.js's EnterKey, which tells whether Enter sends.
+   */
+  static install(root, EnterKey) {
+    ChatSizing.growingInput(root, EnterKey);
+    ChatSizing.followNewest(root.querySelector("#ns-msgs"));
+  }
+
+  /**
+   * Work out the request box's height.
+   *
+   * :param contentHeight: The text's scrollHeight (text plus padding).
+   * :param lineHeight: One line, in pixels.
+   * :param padding: Top plus bottom padding, in pixels.
+   * :param border: Top plus bottom border, in pixels.
+   * :return: {height, scrolls}: the border-box height, and whether the text scrolls.
+   */
+  static boxHeight(contentHeight, lineHeight, padding, border) {
+    const most = lineHeight * ChatSizing.MAX_LINES + padding;
+    return {
+      height: Math.min(Math.max(contentHeight, lineHeight + padding), most) + border,
+      scrolls: contentHeight > most,
+    };
+  }
+
+  /**
+   * Size the request box to its text, up to MAX_LINES.
+   *
+   * :param box: The textarea.
+   */
+  static fit(box) {
+    const style = getComputedStyle(box);
+    const px = (name) => parseFloat(style[name]) || 0;
+    box.style.height = "auto";
+    const size = ChatSizing.boxHeight(
+      box.scrollHeight,
+      px("lineHeight") || 20,
+      px("paddingTop") + px("paddingBottom"),
+      px("borderTopWidth") + px("borderBottomWidth"),
+    );
+    box.style.height = `${size.height}px`;
+    box.style.overflowY = size.scrolls ? "auto" : "hidden";
+  }
+
+  /**
+   * Put a growing textarea in place of the runtime's one-line request input.
+   *
+   * :param root: The element the runtime mounted in.
+   * :param EnterKey: Tells whether a keydown sends the message.
+   * :return: The textarea, or null when the runtime drew no request input.
+   */
+  static growingInput(root, EnterKey) {
+    const input = root.querySelector("#ns-input");
+    const sendButton = root.querySelector("#ns-send");
+    if (!input || !sendButton) {
+      return null;
+    }
+    const box = document.createElement("textarea");
+    box.id = "assistant-input";
+    // ns-input keeps the runtime's "agents are working" ring on the box.
+    box.className = "ns-input assistant-input";
+    box.rows = 1;
+    box.placeholder = input.placeholder;
+    box.setAttribute("aria-label", "Your request to the assistant");
+    box.setAttribute("autocomplete", "off");
+    for (const [name, value] of Object.entries(AssistantMount.NOT_A_LOGIN)) {
+      box.setAttribute(name, value);
+    }
+    input.before(box);
+    // Hidden but still focusable, so a focus() on it moves to the textarea.
+    input.classList.add("assistant-hidden-input");
+    input.tabIndex = -1;
+    input.setAttribute("aria-hidden", "true");
+    input.addEventListener("focus", () => box.focus());
+    // The runtime reads input.value to send and sets it to "" after: use the textarea.
+    Object.defineProperty(input, "value", {
+      configurable: true,
+      get: () => box.value,
+      set: (text) => {
+        box.value = text;
+        ChatSizing.fit(box);
+      },
+    });
+    // The runtime changes the placeholder while agents work, and disables the input.
+    new MutationObserver(() => {
+      box.placeholder = input.placeholder;
+      box.disabled = input.disabled;
+    }).observe(input, {attributes: true, attributeFilter: ["placeholder", "disabled"]});
+    box.addEventListener("input", () => ChatSizing.fit(box));
+    box.addEventListener("keydown", (event) => {
+      // Shift+Enter starts a new line. Enter sends, unless an input method is composing.
+      if (event.shiftKey || !EnterKey.sendsMessage(event)) {
+        return;
+      }
+      event.preventDefault();
+      sendButton.click();
+    });
+    // New chat starts empty, with a one-line box.
+    root.querySelector("#ns-newchat")?.addEventListener("click", () => {
+      box.value = "";
+      ChatSizing.fit(box);
+    });
+    ChatSizing.fit(box);
+    return box;
+  }
+
+  /**
+   * Scroll to the newest message as messages arrive, while the visitor is at the bottom.
+   * A visitor who scrolled up to read stays where they are, until they send a message.
+   *
+   * :param list: The message list, #ns-msgs.
+   */
+  static followNewest(list) {
+    if (!list) {
+      return;
+    }
+    let atBottom = true;
+    list.addEventListener("scroll", () => {
+      atBottom = list.scrollHeight - list.scrollTop - list.clientHeight <= ChatSizing.NEAR_BOTTOM;
+    }, {passive: true});
+    new MutationObserver((records) => {
+      const sent = records.some((record) => [...record.addedNodes].some((node) => node.classList?.contains("user")));
+      if (atBottom || sent) {
+        list.scrollTop = list.scrollHeight;
+        atBottom = true;
+      }
+    }).observe(list, {childList: true, subtree: true, characterData: true});
   }
 }
 

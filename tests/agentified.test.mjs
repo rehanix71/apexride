@@ -61,7 +61,7 @@ const { App } = await import("../src/pages/products/products-logic.js");
 // site.js boots the runtime only when window exists. The page module above is loaded and
 // cached, so hide window while site.js loads: here it only gives the dialog's words.
 delete globalThis.window;
-const { AssistantMount } = await import("../site.js");
+const { AssistantMount, ChatSizing } = await import("../site.js");
 globalThis.window = globalThis;
 // All tests in this file share this one page and run in order, as in one browser tab.
 
@@ -1115,6 +1115,61 @@ async function testAssistantFieldsAreNotALogin() {
   assert.deepEqual(AssistantMount.protectFields({querySelector: () => null}), []);
 }
 
+/**
+ * A field the assistant draws later, such as a name field in a chat form, gets the same
+ * not-a-login attributes. Checkboxes and fields already marked are left alone.
+ */
+async function testLaterChatFieldsAreNotALogin() {
+  const field = (tagName, attributes = {}) => ({
+    nodeType: 1,
+    tagName: tagName,
+    attributes: {...attributes},
+    getAttribute(name) {
+      return name in this.attributes ? this.attributes[name] : null;
+    },
+    setAttribute(name, value) {
+      this.attributes[name] = value;
+    },
+    querySelectorAll() {
+      return [];
+    },
+  });
+  const name = field("INPUT", {type: "text"});
+  const note = field("TEXTAREA");
+  const size = field("SELECT");
+  const agree = field("INPUT", {type: "checkbox"});
+  const key = field("INPUT", {type: "password", "data-form-type": "other", autocomplete: "new-password"});
+  const form = field("FORM");
+  form.querySelectorAll = (tag) => ({input: [name, agree, key], textarea: [note], select: [size]})[tag] || [];
+  assert.deepEqual(AssistantMount.protectAddedFields(form), [name, note, size]);
+  for (const changed of [name, note, size]) {
+    assert.equal(changed.getAttribute("autocomplete"), "off");
+    assert.equal(changed.getAttribute("data-lpignore"), "true");
+    assert.equal(changed.getAttribute("data-1p-ignore"), "");
+    assert.equal(changed.getAttribute("data-bwignore"), "");
+    assert.equal(changed.getAttribute("data-form-type"), "other");
+  }
+  assert.equal(agree.getAttribute("autocomplete"), null);
+  assert.equal(key.getAttribute("autocomplete"), "new-password");
+  // A text node, and nothing at all, change nothing.
+  assert.deepEqual(AssistantMount.protectAddedFields({nodeType: 3}), []);
+  assert.deepEqual(AssistantMount.protectAddedFields(null), []);
+}
+
+/**
+ * The request box is one line when empty, grows a line at a time, and stops at five
+ * lines, where its text scrolls.
+ */
+function testRequestBoxGrowsToFiveLines() {
+  // 20px lines, 16px padding, 2px border, as in assistant.css.
+  const height = (lines) => ChatSizing.boxHeight(lines * 20 + 16, 20, 16, 2);
+  assert.deepEqual(ChatSizing.boxHeight(0, 20, 16, 2), {height: 38, scrolls: false});
+  assert.deepEqual(height(1), {height: 38, scrolls: false});
+  assert.deepEqual(height(3), {height: 78, scrolls: false});
+  assert.deepEqual(height(5), {height: 118, scrolls: false});
+  assert.deepEqual(height(9), {height: 118, scrolls: true});
+}
+
 test("network is valid, has no demo mode and keeps its grounding rules", AgentifiedSiteTest.testNetworkIsValid);
 test("agentTools are local-only page actions with the right effects and no TODO", AgentifiedSiteTest.testActionsMatchManifest);
 test("the bridge shares only the catalog read, and no write with \"*\"", AgentifiedSiteTest.testSharedWritesListExactCallers);
@@ -1138,3 +1193,5 @@ test("the chat asks for a key only when the site needs one from the visitor", Ag
 // This one changes the page for good, so it runs last.
 test("an approved order stores the same record as the page's form", AgentifiedSiteTest.testApprovedIrreversibleCall);
 test("the chat box and AI model settings are not a login form", testAssistantFieldsAreNotALogin);
+test("chat form fields the assistant draws later are not a login form", testLaterChatFieldsAreNotALogin);
+test("the request box grows to five lines, then scrolls", testRequestBoxGrowsToFiveLines);
