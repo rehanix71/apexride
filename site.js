@@ -21,6 +21,13 @@ export class AssistantMount {
   static GREETING = "Hi! I can find parts that fit your hatchback, sedan or SUV, tell you if a part needs fitting and how long it takes, fill your cart, and place a demo order for you (no payment is taken).";
 
   /**
+   * The model used when a visitor picks Google AI Studio. The runtime's default,
+   * models/gemini-3.8-flash, is often busy (503, or a 90 s timeout).
+   */
+  static GOOGLE_PROVIDER = "Google AI Studio";
+  static GOOGLE_MODEL = "models/gemini-flash-lite-latest";
+
+  /**
    * The confirmation dialog's words for each irreversible action. Name each button after
    * what it does, so that "Cancel" never has two meanings. With no irreversible action,
    * leave this empty.
@@ -163,6 +170,25 @@ export class AssistantMount {
   }
 
   /**
+   * Give the Google AI Studio provider GOOGLE_MODEL. The runtime has no setting for a
+   * provider's model, but it reads the model from its exported provider list when the
+   * visitor picks the button or pastes an AI Studio key, so this must run before boot.
+   * Other providers are left as they are.
+   *
+   * :param providers: The runtime's API_KEY_PROVIDERS list (runtime/ui.js).
+   * :return: True when the Google AI Studio entry was found and set.
+   */
+  static useGoogleModel(providers) {
+    const google = providers.find((provider) => provider.name === AssistantMount.GOOGLE_PROVIDER);
+    if (!google) {
+      console.warn(`No "${AssistantMount.GOOGLE_PROVIDER}" provider in the runtime; its model is unchanged.`);
+      return false;
+    }
+    google.model = AssistantMount.GOOGLE_MODEL;
+    return true;
+  }
+
+  /**
    * Boot the runtime and report the result in the status line.
    *
    * :return: The runtime engine, or null when boot failed.
@@ -174,6 +200,9 @@ export class AssistantMount {
       // Load the runtime here, so a missing or broken runtime is reported too.
       const { boot } = await import("./runtime/index.js");
       const { EnterKey } = await import("./runtime/enter-key.js");
+      // Same module the runtime uses, so this changes the list its settings panel reads.
+      const { API_KEY_PROVIDERS } = await import("./runtime/ui.js");
+      AssistantMount.useGoogleModel(API_KEY_PROVIDERS);
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,

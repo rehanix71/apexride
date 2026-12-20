@@ -1064,6 +1064,21 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * Google AI Studio gets the lite model, and every other provider keeps its own. The
+   * runtime still has a provider with that name, so the change cannot silently miss.
+   */
+  static async testGoogleUsesLiteModel() {
+    const { API_KEY_PROVIDERS } = await import("../runtime/ui.js");
+    const providers = API_KEY_PROVIDERS.map((provider) => ({...provider}));
+    const others = providers.filter((p) => p.name !== AssistantMount.GOOGLE_PROVIDER).map((p) => [p.name, p.model]);
+    assert.equal(AssistantMount.useGoogleModel(providers), true);
+    const google = providers.find((p) => p.name === AssistantMount.GOOGLE_PROVIDER);
+    assert.equal(google.model, "models/gemini-flash-lite-latest");
+    assert.deepEqual(providers.filter((p) => p !== google).map((p) => [p.name, p.model]), others);
+    assert.equal(AssistantMount.useGoogleModel([{name: "Groq", model: "x"}]), false);
+  }
+
+  /**
    * An approved order succeeds, moves no focus, and stores the same record as the
    * page's own order form, except for its order number.
    */
@@ -1204,6 +1219,7 @@ test("the consent card gets focus, and focus then returns to the chat", Agentifi
 test("a visitor typing in the page's form keeps focus when a consent card appears", AgentifiedSiteTest.testConsentLeavesFocusInThePage);
 test("the chat asks for a key only when the site needs one from the visitor", AgentifiedSiteTest.testNeedsKey);
 test("the setup help shows once, and errors stay visible", AgentifiedSiteTest.testSetupHelpShowsOnce);
+test("Google AI Studio uses the lite model, other providers are unchanged", AgentifiedSiteTest.testGoogleUsesLiteModel);
 // This one changes the page for good, so it runs last.
 test("an approved order stores the same record as the page's form", AgentifiedSiteTest.testApprovedIrreversibleCall);
 test("the chat box and AI model settings are not a login form", testAssistantFieldsAreNotALogin);
