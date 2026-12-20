@@ -3,10 +3,9 @@
 // These tests use the real runtime and the real products page code, with a scripted
 // model. They do not call an LLM provider.
 //
-// Adapted from the agentify-website skill's templates/tests/agentified.test.mjs.
-// The tests about site.js (the confirmation dialog, consent cards, the key prompt and
-// the assistant section) are left out until the chat is mounted on the page (skill
-// step 6). Add them back from the template then.
+// Adapted from the agentify-website skill's templates/tests/agentified.test.mjs,
+// with its tests of site.js: the confirmation dialog, consent cards, the key prompt and
+// the assistant section on the products page.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -15,6 +14,7 @@ import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
 import { buildToolTable, dispatchToolCall, runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
 import { StubDocument } from "./stub_document.mjs";
+import { StubElement } from "./stub_element.mjs";
 import { StubOption } from "./stub_option.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
 // Adds classList to StubElement: the page shows and hides panels with Tailwind's "hidden" class.
@@ -28,7 +28,10 @@ const IRREVERSIBLE_ACTION = "place_demo_order";
 const BASE = "http://localhost:8080";
 const PAGE_PATH = "/src/pages/products/products.html";
 // Most characters one model call may send: the system prompt and every tool definition.
-const CALL_BUDGET = 16000;
+// About 2,200 tokens: Groq's free tier allows 8,000 tokens a minute for a whole turn.
+const CALL_BUDGET = 10400;
+// Most characters of the first call's tool result, for "Which brake parts fit a sedan?".
+const SEARCH_RESULT_BUDGET = 900;
 // In stock in the sample catalog.
 const IN_STOCK_A = "PRD-102";
 const IN_STOCK_B = "PRD-502";
@@ -55,6 +58,11 @@ document.getElementById("sortFilter").value = "default";
 const { registerActions } = await import("../site-actions.js");
 // The same module instance site-actions.js wraps, as in the browser.
 const { App } = await import("../src/pages/products/products-logic.js");
+// site.js boots the runtime only when window exists. The page module above is loaded and
+// cached, so hide window while site.js loads: here it only gives the dialog's words.
+delete globalThis.window;
+const { AssistantMount } = await import("../site.js");
+globalThis.window = globalThis;
 // All tests in this file share this one page and run in order, as in one browser tab.
 
 /**
@@ -237,6 +245,152 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * Find an action's reference by name.
+   *
+   * :param registry: The action registry.
+   * :param name: The action name.
+   * :return: The action reference.
+   * :raises Error: When no action with that name is registered.
+   */
+  static ref(registry, name) {
+    for (const entry of registry.catalog(AgentifiedSiteTest.scope())) {
+      if (entry.name === name) {
+        return entry.ref;
+      }
+    }
+    throw new Error(`Action ${name} is not registered.`);
+  }
+
+  /**
+   * The actions the runtime's own dialog was asked about, newest last.
+   */
+  static runtimeReviews = [];
+
+  /**
+   * Stand in for the runtime's own dialog: note the actions and decline them.
+   *
+   * :param items: The actions waiting for confirmation.
+   * :return: False.
+   */
+  static async recordRuntimeReview(items) {
+    AgentifiedSiteTest.runtimeReviews.push(items);
+    return false;
+  }
+
+  /**
+   * The consent cards the stand-in card shows in the chat when asked, oldest first.
+   */
+  static shownCards = [];
+
+  /**
+   * The function that answers the waiting consent card, set when the card is asked.
+   */
+  static answerCard = null;
+
+  /**
+   * :param resolve: The function that answers the card.
+   */
+  static keepAnswer(resolve) {
+    AgentifiedSiteTest.answerCard = resolve;
+  }
+
+  /**
+   * Stand in for the runtime's consent card: show shownCards in the chat when asked, and
+   * wait until the test answers through answerCard.
+   *
+   * :param info: What the card would show.
+   * :return: A promise of the visitor's answer.
+   */
+  static pendingCard(info) {
+    document.provide("#ns-msgs .ns-consent", AgentifiedSiteTest.shownCards);
+    return new Promise(AgentifiedSiteTest.keepAnswer);
+  }
+
+  /**
+   * Make a stand-in consent card with a title.
+   *
+   * :param text: The title's text.
+   * :return: The card and its title.
+   */
+  static consentCard(text) {
+    const card = new StubElement("div");
+    const title = new StubElement("div");
+    title.textContent = text;
+    card.provide(".ns-consent-title", [title]);
+    return {
+      card: card,
+      title: title,
+    };
+  }
+
+  /**
+   * Stand in for Element.closest() on a page element outside the chat.
+   *
+   * :param selector: The selector page code asks about.
+   * :return: null, since the element is not inside the chat.
+   */
+  static outsideChat(selector) {
+    return null;
+  }
+
+  /**
+   * :param state: The page state from the read action, in the arranged state.
+   * :return: Arguments for the order that the site's own check refuses, one per rule.
+   */
+  static refusedCalls(state) {
+    const good = AgentifiedSiteTest.irreversibleArguments(state);
+    return [
+      {...good, expectedVersion: good.expectedVersion + 1},
+      // A stale read gives an older version.
+      {...good, expectedVersion: good.expectedVersion - 1},
+      {...good, name: "   "},
+    ];
+  }
+
+  /**
+   * :param state: The page state from the read action.
+   * :return: The order as the dialog should describe it.
+   */
+  static orderItem(state) {
+    return {
+      action: IRREVERSIBLE_ACTION,
+      origin: BASE,
+      effect: "irreversible",
+      arguments: AgentifiedSiteTest.irreversibleArguments(state),
+    };
+  }
+
+  /**
+   * Open the dialog through review() and press the button with this label, or Escape
+   * when the label is null. First check that focus starts on the title.
+   *
+   * :param item: The action waiting for confirmation.
+   * :param label: The button's label, or null for Escape.
+   * :return: A promise of the answer review() gives.
+   * :raises Error: When the dialog has no button with that label.
+   */
+  static answerDialog(item, label) {
+    const answer = AssistantMount.review([item]);
+    const dialog = document.body.children.at(-1);
+    assert.equal(dialog?.open, true, "review() did not open the dialog in site.js.");
+    const title = dialog.children[0];
+    assert.equal(title.textContent, AssistantMount.DIALOGS[item.action].title);
+    assert.equal(title.autofocus, true);
+    assert.equal(title.tabIndex, -1);
+    if (label === null) {
+      dialog.pressEscape();
+      return answer;
+    }
+    for (const button of dialog.querySelectorAll("button")) {
+      if (button.textContent === label) {
+        button.dispatch("click");
+        return answer;
+      }
+    }
+    throw new Error(`The dialog has no "${label}" button.`);
+  }
+
+  /**
    * Forget which page elements were focused.
    */
   static clearFocus() {
@@ -396,23 +550,29 @@ class AgentifiedSiteTest {
     const tools = JSON.stringify(sent.tools).length;
     t.diagnostic(`Each model call sends ${prompt} characters of system prompt and ${tools} of tool definitions.`);
     assert.ok(prompt + tools <= CALL_BUDGET, `Each model call sends ${prompt + tools} characters, more than ${CALL_BUDGET}.`);
-    // The state has the whole catalog with the sample fitting data and no ratings.
+    // No schema lists every product id.
+    assert.ok(!JSON.stringify(sent.tools).includes("PRD-6"), "A tool schema lists product ids.");
+    // The state has no catalog (products come from search_products), the demo notice and no ratings.
     const state = await AgentifiedSiteTest.readState();
-    assert.equal(state.catalog.length, 35);
+    assert.equal(state.catalog, undefined);
+    assert.equal(state.shownOnPageCount, 35);
     assert.match(state.pageFacts.demoNotice, /sample products, prices and fitting data/);
     assert.ok(!JSON.stringify(state).includes("rating"));
-    const coilover = state.catalog.find((product) => product.id === "PRD-601");
-    assert.deepEqual(coilover, {
-      id: "PRD-601",
-      name: "Coilover Suspension Kit",
-      category: "Suspension",
-      price: "$680",
-      description: coilover.description,
-      fits: ["hatchback", "sedan"],
-      needsFitting: coilover.needsFitting,
-      fittingHours: coilover.fittingHours,
-      inStock: true,
+    // A search gives the fields a model needs, as rows under columns, and stays small.
+    const sedan = await AgentifiedSiteTest.call("search_products", {category: "Brakes", carType: "sedan"});
+    assert.ok(JSON.stringify(sedan).length <= SEARCH_RESULT_BUDGET, `The sedan brake search returns ${JSON.stringify(sedan).length} characters.`);
+    const coilover = await AgentifiedSiteTest.call("search_products", {searchTerm: "Coilover"});
+    assert.deepEqual(coilover.result, {
+      ok: true,
+      count: 1,
+      columns: ["id", "name", "price", "fits", "fittingHours", "inStock"],
+      products: [["PRD-601", "Coilover Suspension Kit", "$680", "hatchback/sedan", App.page.getState().catalog.find((p) => p.id === "PRD-601").fittingHours, true]],
+      more: false,
     });
+    // withDescription adds a description column.
+    const described = await AgentifiedSiteTest.call("search_products", {searchTerm: "Coilover", withDescription: true});
+    assert.equal(described.result.columns.at(-1), "description");
+    assert.ok(described.result.products[0].at(-1).length > 0);
   }
 
   /**
@@ -484,6 +644,8 @@ class AgentifiedSiteTest {
       [{id: IN_STOCK_A, qty: 1}, {id: IN_STOCK_A, qty: 2}],
       // Removing a product that is not in the cart.
       [{id: IN_STOCK_A, qty: 1}, {id: IN_STOCK_B, qty: 0}],
+      // An id the shop does not sell (the schema checks only its length).
+      [{id: IN_STOCK_A, qty: 1}, {id: "PRD-999", qty: 1}],
     ];
     for (const lines of refusedCalls) {
       const receipt = await AgentifiedSiteTest.call("set_cart_quantities", {lines: lines});
@@ -491,8 +653,8 @@ class AgentifiedSiteTest {
       assert.ok(receipt.result.reason);
       assert.deepEqual(await AgentifiedSiteTest.pageNow(), before, `${JSON.stringify(lines)} changed the page.`);
     }
-    // The schema refuses an empty list, a quantity over the limit and an unknown id.
-    for (const lines of [[], [{id: IN_STOCK_A, qty: 11}], [{id: "PRD-999", qty: 1}]]) {
+    // The schema refuses an empty list, a quantity over the limit and a malformed id.
+    for (const lines of [[], [{id: IN_STOCK_A, qty: 11}], [{id: "no-such-id", qty: 1}]]) {
       await assert.rejects(AgentifiedSiteTest.call("set_cart_quantities", {lines: lines}), /Invalid arguments/);
     }
     assert.deepEqual(await AgentifiedSiteTest.pageNow(), before);
@@ -508,23 +670,30 @@ class AgentifiedSiteTest {
     const state = await AgentifiedSiteTest.readState();
     const found = await AgentifiedSiteTest.call("search_products", filters);
     assert.equal(found.result.ok, true);
-    assert.deepEqual(found.result.products.map((product) => product.id), ["PRD-505", "PRD-501", "PRD-503"]);
-    assert.ok(found.result.products.every((product) => product.fits.includes("SUV") && product.category === "Brakes"));
+    const column = (name) => found.result.columns.indexOf(name);
+    assert.deepEqual(found.result.products.map((row) => row[column("id")]), ["PRD-505", "PRD-501", "PRD-503"]);
+    assert.ok(found.result.products.every((row) => row[column("fits")].split("/").includes("SUV") && row[column("id")].startsWith("PRD-5")));
     assert.deepEqual(document.snapshot(), page, "website_search_products changed the page.");
     assert.deepEqual(await AgentifiedSiteTest.readState(), state);
     AgentifiedSiteTest.clearFocus();
     const shown = await AgentifiedSiteTest.call("show_products", filters);
     assert.equal(shown.result.ok, true);
     assert.deepEqual(AgentifiedSiteTest.focusedIds(), [], "website_show_products moved focus.");
-    assert.deepEqual(shown.result.shownOnPage.map((product) => product.id), found.result.products.map((product) => product.id));
+    assert.deepEqual(shown.result.shownOnPage.map((product) => product.id), found.result.products.map((row) => row[column("id")]));
     assert.equal(document.getElementById("categoryFilter").value, "Brakes");
     assert.equal(document.getElementById("fitsFilter").value, "SUV");
     assert.equal(document.getElementById("maxPriceFilter").value, "300");
     assert.equal(document.getElementById("sortFilter").value, "priceLowHigh");
-    assert.deepEqual((await AgentifiedSiteTest.readState()).shownOnPage, ["PRD-505", "PRD-501", "PRD-503"]);
-    // A filter left out goes back to any.
+    assert.equal((await AgentifiedSiteTest.readState()).shownOnPageCount, 3);
+    // A filter left out goes back to any. Results list at most 8 products and say there are more.
     const all = await AgentifiedSiteTest.call("show_products", {});
     assert.equal(all.result.count, 35);
+    assert.equal(all.result.shownOnPage.length, 8);
+    assert.equal(all.result.more, true);
+    const everything = await AgentifiedSiteTest.call("search_products", {});
+    assert.equal(everything.result.count, 35);
+    assert.equal(everything.result.products.length, 8);
+    assert.equal(everything.result.more, true);
     assert.equal(document.getElementById("maxPriceFilter").value, "");
     assert.equal(document.getElementById("categoryFilter").value, "All");
   }
@@ -601,6 +770,287 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * The demo order has its own dialog words in site.js, with buttons named after what
+   * they do, and DIALOGS names no other action. GREETING is filled in.
+   */
+  static async testDialogWordsAreFilledIn() {
+    const registry = await AgentifiedSiteTest.registry();
+    const irreversible = new Set();
+    for (const entry of registry.catalog(AgentifiedSiteTest.scope())) {
+      if (entry.effect === "irreversible") {
+        irreversible.add(entry.name);
+      }
+    }
+    assert.deepEqual([...irreversible], [IRREVERSIBLE_ACTION]);
+    assert.deepEqual(Object.keys(AssistantMount.DIALOGS), [IRREVERSIBLE_ACTION]);
+    const words = AssistantMount.DIALOGS[IRREVERSIBLE_ACTION];
+    for (const key of ["title", "sentence", "confirm", "decline"]) {
+      assert.ok(words[key] && !words[key].includes("TODO"), `DIALOGS.${IRREVERSIBLE_ACTION}.${key} is not filled in.`);
+    }
+    assert.equal(words.confirm, "Place demo order");
+    assert.equal(words.decline, "Keep shopping");
+    assert.match(words.sentence, /No payment is taken and no order is sent anywhere/);
+    assert.ok(!AssistantMount.GREETING.includes("TODO"), "GREETING in site.js is not filled in.");
+    // The greeting says what the assistant can do here.
+    for (const words of [/find parts/, /fit/, /how long/, /cart/, /demo order/]) {
+      assert.match(AssistantMount.GREETING, words);
+    }
+  }
+
+  /**
+   * The products page has the assistant section below the cart, with no template text
+   * left, loads site.js last, and no longer says that nothing is sent.
+   */
+  static async testAssistantSectionIsFilledIn() {
+    const page = await readFile(new URL(`..${PAGE_PATH}`, import.meta.url), "utf8");
+    assert.ok(!page.includes("<Site name>"), "products.html still has a <Site name> to fill in.");
+    const section = /<section id="assistant"[\s\S]*?<\/section>/.exec(page);
+    assert.ok(section, "products.html has no assistant section.");
+    assert.ok(!section[0].includes("TODO"), "The assistant section still has a TODO.");
+    assert.match(section[0], />Ask ApexRide<\/h2>/);
+    assert.match(section[0], /No payment is taken and no order is sent anywhere/);
+    assert.match(section[0], /chat messages[\s\S]*go to the AI provider you pick/);
+    // Below the cart panel, above the product grid.
+    assert.ok(page.indexOf('aria-labelledby="cartHeading"') < section.index);
+    assert.ok(section.index < page.indexOf('id="productsGrid"'));
+    // site.js is the page's last script, so nothing the page needs waits for it.
+    assert.match(page, /<script type="module" src="\.\.\/\.\.\/\.\.\/site\.js"><\/script>\s*<\/body>/);
+    for (const file of [PAGE_PATH, "/agent-manifest.json", "/site-actions.js", "/src/pages/products/products-logic.js"]) {
+      const text = await readFile(new URL(`..${file}`, import.meta.url), "utf8");
+      assert.ok(!/nothing (is|was) sent/i.test(text), `${file} still says that nothing is sent.`);
+    }
+  }
+
+  /**
+   * The order dialog shows the call's name and the real cart: items, quantities and the
+   * total, worked out by hand. Building it changes nothing.
+   */
+  static async testDialogShowsTheRealCall() {
+    AgentifiedSiteTest.arrangeIrreversibleState();
+    App.page.addToCart(IN_STOCK_B, 1);
+    // The page's own form holds another name: the dialog must use the call's.
+    document.getElementById("demoOrderName").value = "Form Name";
+    const before = await AgentifiedSiteTest.pageNow();
+    const content = AssistantMount.dialogContent({
+      ...AgentifiedSiteTest.orderItem(before.state),
+      arguments: {name: "  Jo Park  ", expectedVersion: before.state.cart.version},
+    });
+    assert.equal(content.title, "Place this demo order?");
+    assert.equal(content.sentence, AssistantMount.DIALOGS[IRREVERSIBLE_ACTION].sentence);
+    assert.equal(content.refusal, undefined);
+    assert.ok(content.exact.includes(IRREVERSIBLE_ACTION));
+    assert.deepEqual(content.details, {
+      "Items": "2 × Cold Air Intake System ($210 each) = $420\n1 × Racing Brake Pads ($95 each) = $95",
+      "Quantity": "3 items",
+      "Total": "$515",
+      "Name": "Jo Park",
+      "Payment": "None. This is a demo order.",
+    });
+    assert.deepEqual(await AgentifiedSiteTest.pageNow(), before);
+    document.getElementById("demoOrderName").value = "";
+  }
+
+  /**
+   * Only "Place demo order" confirms. "Keep shopping" and Escape decline.
+   */
+  static async testDialogAnswers() {
+    AgentifiedSiteTest.arrangeIrreversibleState();
+    const item = AgentifiedSiteTest.orderItem(await AgentifiedSiteTest.readState());
+    const words = AssistantMount.DIALOGS[IRREVERSIBLE_ACTION];
+    AssistantMount.defaultReview = AgentifiedSiteTest.decline;
+    const chatInput = new StubElement("textarea");
+    document.provide("#ns-input", [chatInput]);
+    const before = await AgentifiedSiteTest.pageNow();
+    assert.equal(await AgentifiedSiteTest.answerDialog(item, words.confirm), true);
+    assert.equal(chatInput.focused, true, "review() did not put focus back in the chat input.");
+    assert.equal(await AgentifiedSiteTest.answerDialog(item, words.decline), false);
+    assert.equal(await AgentifiedSiteTest.answerDialog(item, null), false);
+    // The dialog only answers: the order runs later, in the runtime.
+    assert.deepEqual(await AgentifiedSiteTest.pageNow(), before);
+  }
+
+  /**
+   * Each order the site would refuse opens no dialog, gives the agent the site's reason
+   * and changes nothing. So does an empty cart.
+   */
+  static async testRefusedCallsOpenNoDialog() {
+    const loaded = await AgentifiedSiteTest.load();
+    const registry = await AgentifiedSiteTest.registry();
+    const ctx = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]), AssistantMount.review);
+    const entry = await AgentifiedSiteTest.tool(loaded, ctx, IRREVERSIBLE_ACTION);
+    const approved = AgentifiedSiteTest.context(loaded, registry, new ScriptedModel([]), AgentifiedSiteTest.approve);
+    const approvedEntry = await AgentifiedSiteTest.tool(loaded, approved, IRREVERSIBLE_ACTION);
+    const check = async (args) => {
+      const before = await AgentifiedSiteTest.pageNow();
+      const content = AssistantMount.dialogContent({...AgentifiedSiteTest.orderItem(before.state), arguments: args});
+      assert.ok(content.refusal, `reviewDetails() in site.js does not refuse ${JSON.stringify(args)}.`);
+      const dialogs = document.body.children.length;
+      const call = dispatchToolCall(ctx, entry, args, null, []);
+      const opened = document.body.children.length - dialogs;
+      if (opened) {
+        document.body.children.at(-1).close();
+      }
+      assert.equal(opened, 0, `A dialog opened for an order the site refuses: ${content.refusal}`);
+      await assert.rejects(call, {message: content.refusal});
+      // The same reason from the operation shows that site.js copies no rule.
+      const direct = await dispatchToolCall(approved, approvedEntry, args, null, []);
+      assert.equal(direct.result.ok, false, `The site accepts ${JSON.stringify(args)}.`);
+      assert.equal(content.refusal, direct.result.reason);
+      // pageNow() leaves out the status line, where the page announces a refusal.
+      assert.deepEqual(await AgentifiedSiteTest.pageNow(), before);
+    };
+    AgentifiedSiteTest.arrangeIrreversibleState();
+    const state = await AgentifiedSiteTest.readState();
+    for (const args of AgentifiedSiteTest.refusedCalls(state)) {
+      await check(args);
+    }
+    AgentifiedSiteTest.emptyCart();
+    await check(AgentifiedSiteTest.irreversibleArguments(await AgentifiedSiteTest.readState()));
+  }
+
+  /**
+   * A partner site's action with the same name gets the runtime's dialog, not this page's.
+   */
+  static async testPartnerActionGetsRuntimeDialog() {
+    AgentifiedSiteTest.arrangeIrreversibleState();
+    const before = await AgentifiedSiteTest.pageNow();
+    const item = {...AgentifiedSiteTest.orderItem(before.state), origin: "https://partner.example"};
+    AgentifiedSiteTest.runtimeReviews = [];
+    AssistantMount.defaultReview = AgentifiedSiteTest.recordRuntimeReview;
+    document.provide("#ns-input", [new StubElement("textarea")]);
+    const dialogs = document.body.children.length;
+    const answer = AssistantMount.review([item]);
+    const opened = document.body.children.length - dialogs;
+    if (opened) {
+      document.body.children.at(-1).close();
+    }
+    assert.equal(opened, 0, "This page's dialog opened for a partner's action.");
+    assert.equal(await answer, false);
+    assert.deepEqual(AgentifiedSiteTest.runtimeReviews, [[item]]);
+    assert.deepEqual(await AgentifiedSiteTest.pageNow(), before);
+  }
+
+  /**
+   * A chat form that bundles the order with a cart change runs nothing and opens no dialog.
+   */
+  static async testBundledFormRunsNothing() {
+    const registry = await AgentifiedSiteTest.registry();
+    AgentifiedSiteTest.arrangeIrreversibleState();
+    const before = await AgentifiedSiteTest.pageNow();
+    const plan = [
+      ...registry.prepare({
+        kind: "action",
+        action: AgentifiedSiteTest.ref(registry, WRITE_ACTION),
+        arguments: {id: IN_STOCK_B, qty: 1},
+      }),
+      ...registry.prepare({
+        kind: "action",
+        action: AgentifiedSiteTest.ref(registry, IRREVERSIBLE_ACTION),
+        arguments: AgentifiedSiteTest.irreversibleArguments(before.state),
+      }),
+    ];
+    const dialogs = document.body.children.length;
+    const run = registry.execute(plan, AssistantMount.review, "test-bundle");
+    const opened = document.body.children.length - dialogs;
+    if (opened) {
+      document.body.children.at(-1).close();
+    }
+    assert.equal(opened, 0, "A dialog opened for a chat form that bundles the demo order.");
+    await assert.rejects(run, /needs its own confirmation/);
+    assert.deepEqual(await AgentifiedSiteTest.pageNow(), before);
+  }
+
+  /**
+   * Other chat forms with several actions get the runtime's own dialog.
+   */
+  static async testOtherBundlesGetRuntimeDialog() {
+    AssistantMount.defaultReview = AgentifiedSiteTest.recordRuntimeReview;
+    document.provide("#ns-input", [new StubElement("textarea")]);
+    const item = (action, origin, effect) => ({action: action, origin: origin, effect: effect, arguments: {}});
+    const bundles = [
+      [item(WRITE_ACTION, BASE, "write"), item(WRITE_ACTION, BASE, "write")],
+      [item(IRREVERSIBLE_ACTION, "https://partner.example", "irreversible"), item(IRREVERSIBLE_ACTION, "https://partner.example", "irreversible")],
+    ];
+    for (const items of bundles) {
+      AgentifiedSiteTest.runtimeReviews = [];
+      assert.equal(await AssistantMount.review(items), false);
+      assert.deepEqual(AgentifiedSiteTest.runtimeReviews, [items]);
+    }
+  }
+
+  /**
+   * While the consent card waits, the newest card gets a name and focus. The answer comes
+   * back as it is, and focus then returns to the chat.
+   */
+  static async testConsentFocusesTheCardThenTheChat() {
+    const older = AgentifiedSiteTest.consentCard("Contact Older Partner on your behalf?");
+    const newest = AgentifiedSiteTest.consentCard("Contact Partner Site on your behalf?");
+    document.provide("#ns-msgs .ns-consent", [older.card]);
+    AgentifiedSiteTest.shownCards = [older.card, newest.card];
+    const chatInput = new StubElement("textarea");
+    document.provide("#ns-input", [chatInput]);
+    AssistantMount.defaultConsent = AgentifiedSiteTest.pendingCard;
+    const answer = AssistantMount.consent({
+      kind: "network",
+      peerLabel: "Partner Site",
+      peerOrigin: "partner.example",
+      requestText: "What do you offer?",
+    });
+    assert.equal(newest.card.getAttribute("role"), "group");
+    assert.equal(newest.card.getAttribute("aria-label"), newest.title.textContent);
+    assert.equal(newest.title.tabIndex, -1);
+    assert.equal(newest.title.focused, true);
+    assert.notEqual(older.title.focused, true);
+    assert.notEqual(chatInput.focused, true);
+    AgentifiedSiteTest.answerCard("decline");
+    assert.equal(await answer, "decline");
+    assert.equal(chatInput.focused, true);
+  }
+
+  /**
+   * A visitor typing in the page's own form keeps focus when a consent card appears.
+   */
+  static async testConsentLeavesFocusInThePage() {
+    const newest = AgentifiedSiteTest.consentCard("Contact Partner Site on your behalf?");
+    document.provide("#ns-msgs .ns-consent", []);
+    AgentifiedSiteTest.shownCards = [newest.card];
+    const chatInput = new StubElement("textarea");
+    document.provide("#ns-input", [chatInput]);
+    const field = new StubElement("input");
+    field.closest = AgentifiedSiteTest.outsideChat;
+    document.activeElement = field;
+    try {
+      AssistantMount.defaultConsent = AgentifiedSiteTest.pendingCard;
+      const answer = AssistantMount.consent({
+        kind: "network",
+        peerLabel: "Partner Site",
+        peerOrigin: "partner.example",
+        requestText: "What do you offer?",
+      });
+      assert.equal(newest.card.getAttribute("role"), "group");
+      assert.notEqual(newest.title.focused, true, "consent() took focus from the page's own form.");
+      AgentifiedSiteTest.answerCard("decline");
+      assert.equal(await answer, "decline");
+      assert.notEqual(chatInput.focused, true);
+    } finally {
+      document.activeElement = null;
+    }
+  }
+
+  /**
+   * The chat asks for a key only when the site uses a real model, does not pay for it,
+   * and has no key.
+   */
+  static async testNeedsKey() {
+    const engine = (fields) => ({mockLLM: false, publisherFundedLLM: false, byokKey: "", ...fields});
+    assert.equal(AssistantMount.needsKey(engine({})), true);
+    assert.equal(AssistantMount.needsKey(engine({byokKey: "demo"})), true);
+    assert.equal(AssistantMount.needsKey(engine({byokKey: "sk-visitor-0000"})), false);
+    assert.equal(AssistantMount.needsKey(engine({publisherFundedLLM: true})), false);
+    assert.equal(AssistantMount.needsKey(engine({mockLLM: true})), false);
+  }
+
+  /**
    * An approved order succeeds, moves no focus, and stores the same record as the
    * page's own order form, except for its order number.
    */
@@ -638,6 +1088,33 @@ class AgentifiedSiteTest {
   }
 }
 
+/**
+ * The chat box and the AI model settings tell browsers and password managers they are
+ * not a login form, so the visitor's saved site password is not offered there.
+ */
+async function testAssistantFieldsAreNotALogin() {
+  // The runtime still creates every field site.js protects, by the same id.
+  const ui = await readFile(new URL("../runtime/ui.js", import.meta.url), "utf8");
+  const ids = Object.keys(AssistantMount.FIELD_AUTOCOMPLETE);
+  assert.deepEqual(ids, ["ns-input", "ns-key", "ns-profile-name", "ns-model", "ns-router"]);
+  for (const id of ids) {
+    assert.ok(ui.includes(`<input id="${id}"`), `runtime/ui.js no longer creates #${id}.`);
+  }
+  const fields = Object.fromEntries(ids.map((id) => [`#${id}`, new StubElement("input")]));
+  const root = {querySelector: (selector) => fields[selector] || null};
+  assert.deepEqual(AssistantMount.protectFields(root), ids);
+  for (const id of ids) {
+    const field = fields[`#${id}`];
+    assert.equal(field.getAttribute("autocomplete"), id === "ns-key" ? "new-password" : "off", `#${id} autocomplete`);
+    assert.equal(field.getAttribute("data-lpignore"), "true");
+    assert.equal(field.getAttribute("data-1p-ignore"), "");
+    assert.equal(field.getAttribute("data-bwignore"), "");
+    assert.equal(field.getAttribute("data-form-type"), "other");
+  }
+  // A field the runtime did not create is skipped, not an error.
+  assert.deepEqual(AssistantMount.protectFields({querySelector: () => null}), []);
+}
+
 test("network is valid, has no demo mode and keeps its grounding rules", AgentifiedSiteTest.testNetworkIsValid);
 test("agentTools are local-only page actions with the right effects and no TODO", AgentifiedSiteTest.testActionsMatchManifest);
 test("the bridge shares only the catalog read, and no write with \"*\"", AgentifiedSiteTest.testSharedWritesListExactCallers);
@@ -647,5 +1124,17 @@ test("set_cart_quantities sets, removes, and changes nothing on a bad line", Age
 test("search_products changes nothing and matches what show_products shows", AgentifiedSiteTest.testSearchAndShowProducts);
 test("irreversible action needs confirmation and a decline changes nothing", AgentifiedSiteTest.testIrreversibleActionNeedsConfirmation);
 test("a refused order gives the site's reason and changes nothing", AgentifiedSiteTest.testRefusedOrdersChangeNothing);
+test("the demo order has its own dialog words, and GREETING is filled in", AgentifiedSiteTest.testDialogWordsAreFilledIn);
+test("the products page has the Ask ApexRide section below the cart", AgentifiedSiteTest.testAssistantSectionIsFilledIn);
+test("the order dialog shows items, quantities, total and name, and changes nothing", AgentifiedSiteTest.testDialogShowsTheRealCall);
+test("only \"Place demo order\" confirms", AgentifiedSiteTest.testDialogAnswers);
+test("an order the site would refuse opens no dialog", AgentifiedSiteTest.testRefusedCallsOpenNoDialog);
+test("a partner's action with the same name gets the runtime's dialog", AgentifiedSiteTest.testPartnerActionGetsRuntimeDialog);
+test("a chat form that bundles the demo order runs nothing", AgentifiedSiteTest.testBundledFormRunsNothing);
+test("other chat forms with several actions get the runtime's dialog", AgentifiedSiteTest.testOtherBundlesGetRuntimeDialog);
+test("the consent card gets focus, and focus then returns to the chat", AgentifiedSiteTest.testConsentFocusesTheCardThenTheChat);
+test("a visitor typing in the page's form keeps focus when a consent card appears", AgentifiedSiteTest.testConsentLeavesFocusInThePage);
+test("the chat asks for a key only when the site needs one from the visitor", AgentifiedSiteTest.testNeedsKey);
 // This one changes the page for good, so it runs last.
 test("an approved order stores the same record as the page's form", AgentifiedSiteTest.testApprovedIrreversibleCall);
+test("the chat box and AI model settings are not a login form", testAssistantFieldsAreNotALogin);

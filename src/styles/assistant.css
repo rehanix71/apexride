@@ -1,0 +1,140 @@
+/* src/styles/assistant.css
+ *
+ * "Ask ApexRide" assistant on the products page (site.js boots it).
+ * Based on the agentify-website skill's templates/assistant.css, set to the
+ * ApexRide rose palette in design-system.css, for the dark (default) and light themes.
+ *
+ * White text sits on --ns-primary (the visitor's messages, Send, chat form and
+ * settings buttons) and on --ns-accent (Send while a turn is steered):
+ *   --ns-primary #be123c (rose-700) on white text = 6.3:1
+ *   --ns-accent  #9f1239 (rose-800) on white text = 8.0:1
+ * agent-manifest.json's theme.primary is set inline on the mount, so keep it #be123c too.
+ */
+
+/* ---------- Colors: light theme ---------- */
+#agent-app {
+  --ns-font: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #18181b;          /* zinc-900 */
+  --ns-primary: #be123c;     /* rose-700 */
+  --ns-accent: #9f1239;      /* rose-800 */
+  --ns-border: #e4e4e7;      /* zinc-200 */
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f4f4f5;       /* zinc-100 */
+  --ns-muted: #52525b;       /* zinc-600 */
+  color: var(--ns-fg);
+}
+
+/* ---------- Colors: dark theme (default) ---------- */
+html.dark #agent-app {
+  --ns-bg: #18181b;          /* zinc-900, like .ar-card */
+  --ns-fg: #fafafa;
+  --ns-border: #3f3f46;      /* zinc-700 */
+  --ns-panelbg: #18181b;
+  --ns-msgbg: #27272a;       /* zinc-800 */
+  --ns-muted: #a1a1aa;       /* zinc-400 */
+}
+
+/* ---------- Layout ---------- */
+.assistant-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no
+   empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 640px; }
+/* Keep --ns-msgbg different from --ns-bg, or bot replies lose their bubble. */
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+/* ---------- Undo site-wide rules (Tailwind preflight) inside the runtime ---------- */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: var(--ns-msgbg); }
+/* The runtime's message rule hides the consent card's own background. */
+#agent-app .ns-consent { background: #fffbeb; color: #18181b; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* ---------- Dark theme: the runtime's own white backgrounds ----------
+   The runtime gives its agent cards, chat forms, choices and Developer panel a fixed
+   white or near-white background, which would hide the dark theme's white text.
+   Literal colors, because the Developer modal may sit outside #agent-app. */
+html.dark .ns-anode,
+html.dark .ns-widget,
+html.dark .ns-modal-card,
+html.dark .ns-tbox,
+html.dark .ns-w-choice:hover:not(:disabled) { background: #18181b; color: #fafafa; }
+html.dark .ns-w-choice,
+html.dark .ns-w-choice:disabled:hover,
+html.dark .ns-mact,
+html.dark .ns-row,
+html.dark .ns-row pre,
+html.dark .ns-modal-card pre,
+html.dark .ns-tbox.leaf { background: #27272a; color: #fafafa; }
+html.dark .ns-row pre { border-color: #3f3f46; }
+html.dark .ns-tbox.active { background: #3b0a19; }
+html.dark .ns-row.k-remote_call { background: #3b0a19; }
+html.dark .ns-row.k-mcp_call { background: #042f2e; }
+html.dark .ns-row.k-error,
+html.dark .ns-row.status-error { background: #450a0a; }
+html.dark .ns-node.origin { background: #422006; color: #fafafa; }
+/* Chat form fields: the site's dark inputs, with readable text. */
+html.dark .ns-widget input:not([type="checkbox"]):not([type="radio"]),
+html.dark .ns-widget select,
+html.dark .ns-widget textarea { background: #0d0f12; color: #fafafa; border-color: #3f3f46; }
+
+/* ---------- Confirmation dialogs (added to <body>, outside #agent-app) ---------- */
+/* Tailwind's preflight gives <dialog> no padding and h2 no size. */
+body > dialog {
+  background: rgb(var(--ar-card));
+  color: rgb(var(--ar-fg));
+  border: 1px solid var(--ar-line);
+}
+body > dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em 'Archivo', system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border-radius: 16px; padding: 24px; font: 16px 'Archivo', system-ui, sans-serif; }
+.assistant-review p { color: rgb(var(--ar-muted)); }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 6px 16px; margin: 16px 0; }
+.assistant-review dt { font-weight: 600; }
+/* "Items" has one cart line per row. */
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.assistant-review details { margin: 12px 0; color: rgb(var(--ar-muted)); font-size: 14px; }
+.assistant-review summary { cursor: pointer; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+/* Confirm: the site's primary button. Decline: an outlined button, so the two differ. */
+.assistant-review button {
+  padding: 10px 18px;
+  border-radius: var(--ar-radius-control);
+  font-weight: 600;
+  background: #be123c;
+  color: #ffffff;
+  border: 1px solid #be123c;
+  cursor: pointer;
+}
+.assistant-review button:hover { background: #9f1239; border-color: #9f1239; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+.assistant-review .assistant-decline:hover { background: var(--ar-hover); border-color: currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}

@@ -6,7 +6,7 @@
 //
 // Every function returns { ok: true, ... } or { ok: false, reason }.
 // A refused call changes nothing. Results are copies, never live objects.
-// A demo order is only stored here: nothing is charged and nothing is sent.
+// A demo order is only stored here: no payment is taken and no order is sent anywhere.
 
 export const MAX_QTY = 10;
 
@@ -120,7 +120,7 @@ export function createCart(getProducts) {
         return { ok: true, ...cart };
     }
 
-    // Stores a demo order and empties the cart. Sends nothing.
+    // Stores a demo order and empties the cart. No order is sent anywhere.
     function placeDemoOrder(name) {
         const cleanName = typeof name === 'string' ? name.trim() : '';
         if (!cleanName) return { ok: false, reason: 'Please enter your name.' };
