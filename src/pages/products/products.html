@@ -14,6 +14,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="../../../src/styles/design-system.js"></script>
   <link rel="stylesheet" href="../../../src/styles/design-system.css">
+  <!-- Scroll reveal (hides nothing until reveal.js marks <html>) -->
+  <link rel="stylesheet" href="../../../src/styles/reveal.css">
+  <script src="../../../src/styles/reveal.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -165,21 +168,21 @@
   <!-- Stats for the current results -->
   <section aria-label="Catalog summary" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="ar-card flex items-center gap-4 p-5">
+        <div class="ar-card reveal flex items-center gap-4 p-5">
           <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
           <div>
             <p class="text-xs text-muted">Products shown</p>
             <p class="text-2xl font-extrabold" id="statTotal">0</p>
           </div>
         </div>
-        <div class="ar-card flex items-center gap-4 p-5">
+        <div class="ar-card reveal flex items-center gap-4 p-5">
           <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></span>
           <div>
             <p class="text-xs text-muted">Average price</p>
             <p class="text-2xl font-extrabold" id="statAvgPrice">$0</p>
           </div>
         </div>
-        <div class="ar-card flex items-center gap-4 p-5">
+        <div class="ar-card reveal flex items-center gap-4 p-5">
           <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
           <div>
             <p class="text-xs text-muted">In stock</p>

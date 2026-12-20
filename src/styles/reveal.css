@@ -1,0 +1,42 @@
+/* ==========================================
+   SCROLL REVEAL (used with src/styles/reveal.js)
+   ==========================================
+   Elements with class "reveal" slide up 24px and fade in once, when they
+   enter the screen.
+
+   Safety: nothing is hidden unless reveal.js has added "reveal-ready" to
+   <html>. If JavaScript is off or fails, every element stays visible.
+   reveal.js removes the "reveal" class when an element's animation ends,
+   so the element goes back to its normal styles (such as card hover). */
+
+html.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+html.reveal-ready .reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+/* Reduced motion: no movement, no fade, show at once.
+   (reveal.js also skips hiding in this case; this is the backup.) */
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-ready .reveal,
+  html.reveal-ready .reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Printing shows everything. */
+@media print {
+  html.reveal-ready .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

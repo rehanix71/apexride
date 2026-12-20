@@ -14,6 +14,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./src/styles/design-system.js"></script>
   <link rel="stylesheet" href="./src/styles/design-system.css">
+  <!-- Scroll reveal (hides nothing until reveal.js marks <html>) -->
+  <link rel="stylesheet" href="./src/styles/reveal.css">
+  <script src="./src/styles/reveal.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -90,13 +93,13 @@
   <!-- Categories -->
   <section aria-labelledby="catHeading" class="border-t border-line">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-      <p class="ar-eyebrow">Categories</p>
-      <div class="mt-3 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <p class="ar-eyebrow reveal">Categories</p>
+      <div class="reveal mt-3 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <h2 id="catHeading" class="text-3xl sm:text-4xl font-bold tracking-tight">Shop by category</h2>
         <a href="./src/pages/products/products.html" class="ar-link text-sm inline-flex items-center gap-1.5">View all parts <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
       </div>
       <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <li>
+        <li class="reveal">
           <a href="./src/pages/products/products.html?category=Engine" class="ar-card ar-card-hover group flex h-full flex-col overflow-hidden">
             <div class="aspect-[4/3] overflow-hidden bg-field">
               <img src="./assets/categories/engine.webp" alt="Engine bay with a cone-style performance air intake filter" width="800" height="463" loading="lazy" decoding="async"
@@ -111,7 +114,7 @@
             </div>
           </a>
         </li>
-        <li>
+        <li class="reveal">
           <a href="./src/pages/products/products.html?category=Exhaust" class="ar-card ar-card-hover group flex h-full flex-col overflow-hidden">
             <div class="aspect-[4/3] overflow-hidden bg-field">
               <img src="./assets/categories/exhaust.webp" alt="Close-up of a round exhaust tip on a red sports car" width="800" height="600" loading="lazy" decoding="async"
@@ -126,7 +129,7 @@
             </div>
           </a>
         </li>
-        <li>
+        <li class="reveal">
           <a href="./src/pages/products/products.html?category=Lighting" class="ar-card ar-card-hover group flex h-full flex-col overflow-hidden">
             <div class="aspect-[4/3] overflow-hidden bg-field">
               <img src="./assets/categories/lighting.webp" alt="LED headlight with glowing halo rings on a green car" width="800" height="533" loading="lazy" decoding="async"
@@ -141,7 +144,7 @@
             </div>
           </a>
         </li>
-        <li>
+        <li class="reveal">
           <a href="./src/pages/products/products.html?category=Body" class="ar-card ar-card-hover group flex h-full flex-col overflow-hidden">
             <div class="aspect-[4/3] overflow-hidden bg-field">
               <img src="./assets/categories/body.webp" alt="White sports car with a large rear wing spoiler" width="800" height="476" loading="lazy" decoding="async"
@@ -156,7 +159,7 @@
             </div>
           </a>
         </li>
-        <li>
+        <li class="reveal">
           <a href="./src/pages/products/products.html?category=Brakes" class="ar-card ar-card-hover group flex h-full flex-col overflow-hidden">
             <div class="aspect-[4/3] overflow-hidden bg-field">
               <img src="./assets/categories/brakes.webp" alt="Drilled brake disc and yellow brake caliper behind a black wheel" width="800" height="600" loading="lazy" decoding="async"
@@ -171,7 +174,7 @@
             </div>
           </a>
         </li>
-        <li>
+        <li class="reveal">
           <a href="./src/pages/products/products.html?category=Suspension" class="ar-card ar-card-hover group flex h-full flex-col overflow-hidden">
             <div class="aspect-[4/3] overflow-hidden bg-field">
               <img src="./assets/categories/suspension.webp" alt="Coilover with a red spring fitted to a car" width="800" height="533" loading="lazy" decoding="async"
@@ -193,8 +196,8 @@
   <!-- Features -->
   <section aria-labelledby="whyHeading" class="border-t border-line">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-      <p class="ar-eyebrow">Why ApexRide</p>
-      <h2 id="whyHeading" class="mt-3 text-3xl sm:text-4xl font-bold tracking-tight max-w-2xl">Find the right part without digging.</h2>
+      <p class="ar-eyebrow reveal">Why ApexRide</p>
+      <h2 id="whyHeading" class="reveal mt-3 text-3xl sm:text-4xl font-bold tracking-tight max-w-2xl">Find the right part without digging.</h2>
       <div class="mt-10 grid gap-4 md:grid-cols-3">
         <div class="ar-card p-6">
           <span class="ar-icon-tile"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.94 14.06 8 20l-1.94-5.94L0 12l6.06-1.94L8 4l1.94 6.06L16 12z" transform="translate(2 -1) scale(.9)"/><path d="M19 2v4M17 4h4"/></svg></span>
@@ -220,8 +223,8 @@
     <div class="ar-card relative overflow-hidden p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
       <div class="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-rose-600/15 blur-3xl" aria-hidden="true"></div>
       <div class="relative">
-        <p class="ar-eyebrow">Get started</p>
-        <h2 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight">Ready to plan your next upgrade?</h2>
+        <p class="ar-eyebrow reveal">Get started</p>
+        <h2 class="reveal mt-3 text-2xl sm:text-3xl font-bold tracking-tight">Ready to plan your next upgrade?</h2>
         <p class="mt-2 text-muted">Create an account, then browse the full parts catalog.</p>
       </div>
       <div class="relative flex flex-wrap gap-3">

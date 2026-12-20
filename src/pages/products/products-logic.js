@@ -118,7 +118,7 @@ const renderProducts = (data) => {
             
             const safeName = escapeHtml(pName);
             return `
-                <article class="ar-card ar-card-hover flex flex-col p-5">
+                <article class="ar-card ar-card-hover reveal flex flex-col p-5">
                     <div class="flex justify-between items-start gap-3 mb-4">
                         <span class="ar-pill ${badgeClass}">${escapeHtml(pCat)}</span>
                         <span class="text-xs font-mono text-muted">${escapeHtml(formattedId)}</span>
