@@ -1,3 +1,5 @@
+import { createCart, MAX_QTY } from './cart.js';
+
 // ==========================================
 // 1. INITIAL DATA (Array of Objects) [cite: 13, 36]
 // ==========================================
@@ -136,6 +138,10 @@ const renderProducts = (data) => {
                         </span>
                     </div>
 
+                    ${product.inStock
+                        ? `<button type="button" data-add-to-cart="${escapeHtml(product.id)}" class="ar-btn ar-btn-primary ar-btn-sm w-full mb-3" aria-label="Add ${safeName} to cart">Add to cart</button>`
+                        : `<button type="button" disabled class="ar-btn ar-btn-ghost ar-btn-sm w-full mb-3">Out of stock</button>`}
+
                     <div class="flex gap-2 pt-4 border-t border-line">
                         <button type="button" onclick="window.openEditModal('${product.id}')" class="ar-btn ar-btn-ghost ar-btn-sm flex-1" aria-label="Edit ${safeName}">Edit</button>
                         <button type="button" onclick="window.deleteProduct('${product.id}')" class="ar-btn ar-btn-danger ar-btn-sm flex-1" aria-label="Delete ${safeName}">Delete</button>
@@ -184,6 +190,7 @@ window.applyFilters = () => {
 
     syncCategoryChips(category); // highlight the matching quick-category button
     renderProducts(filteredData);
+    renderCart(); // edits and deletes can change what the cart shows
 };
 
 
@@ -376,6 +383,115 @@ const categorySelect = document.getElementById('categoryFilter');
 if (urlCategory && [...categorySelect.options].some(o => o.value === urlCategory)) {
     categorySelect.value = urlCategory;
 }
+
+// ==========================================
+// 11. CART + DEMO ORDER (rules live in cart.js)
+// ==========================================
+// getProducts is a function because Edit/Delete replace the products array.
+const cart = createCart(() => products);
+
+const cartLinesEl = document.getElementById('cartLines');
+const cartStatus = document.getElementById('cartStatus');
+const demoOrderForm = document.getElementById('demoOrderForm');
+const demoOrderResult = document.getElementById('demoOrderResult');
+
+const announce = (message) => { cartStatus.textContent = message; };
+const itemsText = (n) => `${n} ${n === 1 ? 'item' : 'items'}`;
+
+function renderCart() {
+    const { lines, itemCount, total } = cart.getCart();
+    document.getElementById('cartCount').textContent = itemsText(itemCount);
+    document.getElementById('cartTotal').textContent = `$${total}`;
+    document.getElementById('cartEmpty').classList.toggle('hidden', lines.length > 0);
+    demoOrderForm.classList.toggle('hidden', lines.length === 0);
+
+    cartLinesEl.innerHTML = lines.map(line => {
+        const id = escapeHtml(line.id);
+        const name = escapeHtml(line.name);
+        return `
+            <li class="py-3 flex flex-wrap items-center gap-3">
+                <div class="flex-1 min-w-[10rem]">
+                    <p class="font-semibold text-sm">${name}</p>
+                    <p class="text-xs text-muted">$${line.price} each · $${line.lineTotal}</p>
+                    ${line.problem ? `<p class="text-xs text-red-600 dark:text-red-400 mt-1">${escapeHtml(line.problem)}</p>` : ''}
+                </div>
+                <div class="flex items-center gap-1" role="group" aria-label="Quantity of ${name}">
+                    <button type="button" class="ar-icon-btn" data-cart-action="minus" data-id="${id}"
+                        aria-label="One less ${name}" ${line.qty <= 1 ? 'disabled' : ''}>&minus;</button>
+                    <span class="w-8 text-center font-semibold">${line.qty}</span>
+                    <button type="button" class="ar-icon-btn" data-cart-action="plus" data-id="${id}"
+                        aria-label="One more ${name}" ${line.qty >= MAX_QTY ? 'disabled' : ''}>+</button>
+                </div>
+                <button type="button" class="ar-btn ar-btn-ghost ar-btn-sm" data-cart-action="remove" data-id="${id}"
+                    aria-label="Remove ${name} from cart">Remove</button>
+            </li>`;
+    }).join('');
+}
+
+// Re-rendering replaces the buttons, so put focus back on the same one
+// (or the cart heading if that button is gone or disabled).
+function restoreFocus(action, id) {
+    const same = [...cartLinesEl.querySelectorAll('[data-cart-action]')]
+        .find(b => b.dataset.cartAction === action && b.dataset.id === id && !b.disabled);
+    const other = [...cartLinesEl.querySelectorAll('[data-cart-action]')]
+        .find(b => b.dataset.id === id && !b.disabled);
+    (same || other || document.getElementById('cartHeading')).focus();
+}
+
+// "Add to cart" buttons on the cards
+document.getElementById('productsGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-add-to-cart]');
+    if (!btn) return;
+    const result = cart.addToCart(btn.dataset.addToCart, 1);
+    demoOrderResult.classList.add('hidden');
+    renderCart();
+    if (result.ok) {
+        const line = result.lines.find(l => l.id === btn.dataset.addToCart);
+        announce(`Added ${line.name} to the cart (${line.qty} in cart). Cart: ${itemsText(result.itemCount)}, $${result.total}.`);
+    } else {
+        announce(result.reason);
+    }
+});
+
+// +/- and Remove inside the cart
+cartLinesEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cart-action]');
+    if (!btn) return;
+    const { cartAction: action, id } = btn.dataset;
+    const line = cart.getCart().lines.find(l => l.id === id);
+    if (!line) return;
+
+    let result;
+    if (action === 'remove') result = cart.removeFromCart(id);
+    else result = cart.setCartQuantities({ [id]: line.qty + (action === 'plus' ? 1 : -1) });
+
+    renderCart();
+    if (!result.ok) announce(result.reason);
+    else if (action === 'remove') announce(`Removed ${line.name}. Cart: ${itemsText(result.itemCount)}, $${result.total}.`);
+    else announce(`${line.name}: ${result.lines.find(l => l.id === id).qty} in cart. Cart: ${itemsText(result.itemCount)}, $${result.total}.`);
+    restoreFocus(action, id);
+});
+
+// Demo order: nothing is charged, nothing is sent
+demoOrderForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nameInput = document.getElementById('demoOrderName');
+    const result = cart.placeDemoOrder(nameInput.value);
+    if (!result.ok) {
+        announce(result.reason);
+        renderCart();
+        return;
+    }
+    const { order } = result;
+    nameInput.value = '';
+    renderCart();
+    demoOrderResult.textContent =
+        `Demo order ${order.orderId} for ${order.name}: ${itemsText(order.itemCount)}, total $${order.total}. ` +
+        'This is a demo: no payment was taken and nothing was sent.';
+    demoOrderResult.classList.remove('hidden');
+    announce(`Demo order ${order.orderId} placed. The cart is now empty.`);
+    document.getElementById('cartHeading').focus();
+});
 
 // Initial Render
 window.applyFilters();

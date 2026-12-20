@@ -189,6 +189,33 @@
     </div>
   </section>
 
+  <!-- Cart + demo order -->
+  <section aria-labelledby="cartHeading" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+    <div class="ar-card p-5">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="cartHeading" tabindex="-1" class="text-xl font-bold">Your cart</h2>
+        <p class="text-sm text-muted"><span id="cartCount">0 items</span> · Total <span id="cartTotal" class="font-bold text-fg">$0</span></p>
+      </div>
+
+      <!-- Cart changes are announced here -->
+      <p id="cartStatus" class="mt-2 text-sm text-muted" role="status" aria-live="polite"></p>
+
+      <p id="cartEmpty" class="mt-3 text-sm text-muted">Your cart is empty.</p>
+      <ul id="cartLines" class="mt-3 divide-y divide-line"></ul>
+
+      <form id="demoOrderForm" class="hidden mt-4 pt-4 border-t border-line grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div>
+          <label for="demoOrderName" class="ar-label">Name</label>
+          <input id="demoOrderName" type="text" autocomplete="name" placeholder="Enter your name" required class="ar-input">
+        </div>
+        <button type="submit" class="ar-btn ar-btn-primary">Place demo order</button>
+        <p class="text-xs text-muted sm:col-span-2">Demo only: no payment, nothing is sent.</p>
+      </form>
+
+      <div id="demoOrderResult" class="hidden ar-alert ar-alert-success mt-4"></div>
+    </div>
+  </section>
+
   <!-- Products -->
   <section aria-label="Products" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-20">
     <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
