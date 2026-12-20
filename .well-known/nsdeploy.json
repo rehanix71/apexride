@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "apexride",
+      "front_man": "apexride_assistant",
+      "aliases": [
+        "apexride",
+        "apexride_assistant"
+      ],
+      "url": "apexride"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

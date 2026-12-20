@@ -1,56 +1,12 @@
 import { createCart, MAX_QTY } from './cart.js';
+import { PRODUCTS, CATEGORIES, CAR_TYPES, filterProducts } from './catalog.js';
 
 // ==========================================
 // 1. INITIAL DATA (Array of Objects) [cite: 13, 36]
 // ==========================================
-let products = [
-    // ---------------- ENGINE ----------------
-    { id: "PRD-101", name: "Turbo Boost Kit V2", category: "Engine", price: 350, description: "High performance turbo kit for extra horsepower.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 8, inStock: true },
-    { id: "PRD-102", name: "Cold Air Intake System", category: "Engine", price: 210, description: "Increases airflow for better throttle response.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 1.5, inStock: true },
-    { id: "PRD-103", name: "ECU Performance Chip", category: "Engine", price: 180, description: "Remaps engine parameters for optimized power.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
-    { id: "PRD-104", name: "Supercharger Pulley Kit", category: "Engine", price: 620, description: "Boosts supercharger RPM for more horsepower.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 3, inStock: false },
-    { id: "PRD-105", name: "High-Flow Fuel Injectors", category: "Engine", price: 340, description: "Precision injectors for consistent fueling.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2.5, inStock: true },
-    { id: "PRD-106", name: "Performance Radiator", category: "Engine", price: 275, description: "Aluminum radiator with improved cooling.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 3, inStock: true },
-    { id: "PRD-107", name: "Racing Spark Plug Set", category: "Engine", price: 65, description: "Iridium spark plugs for efficient combustion.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
-
-    // ---------------- EXHAUST ----------------
-    { id: "PRD-201", name: "Sport Exhaust System", category: "Exhaust", price: 450, description: "Deep aggressive sound with better flow.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 3, inStock: true },
-    { id: "PRD-202", name: "Cat-Back Exhaust Kit", category: "Exhaust", price: 480, description: "Full cat-back setup for improved flow.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 2.5, inStock: false },
-    { id: "PRD-203", name: "Titanium Muffler", category: "Exhaust", price: 390, description: "Lightweight titanium muffler, deep tone.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 2, inStock: true },
-    { id: "PRD-204", name: "Dual Exhaust Tips", category: "Exhaust", price: 85, description: "Chrome dual-tip finish, sportier rear look.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
-    { id: "PRD-205", name: "Headers & Manifold Kit", category: "Exhaust", price: 410, description: "Equal-length headers for better scavenging.", fits: ["sedan"], needsFitting: true, fittingHours: 6, inStock: false },
-    { id: "PRD-206", name: "Exhaust Valve Controller", category: "Exhaust", price: 150, description: "Electronic valve control, switchable modes.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 2, inStock: true },
-
-    // ---------------- LIGHTING ----------------
-    { id: "PRD-301", name: "LED Headlights Pro", category: "Lighting", price: 120, description: "Ultra bright LED conversion kit.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
-    { id: "PRD-302", name: "Underglow LED Kit", category: "Lighting", price: 95, description: "App-controlled RGB underglow lighting.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2, inStock: true },
-    { id: "PRD-303", name: "Sequential Tail Lights", category: "Lighting", price: 220, description: "Smooth sequential turn signal tail lights.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 1, inStock: true },
-    { id: "PRD-304", name: "Fog Light Upgrade Kit", category: "Lighting", price: 110, description: "High-visibility fog lights for low-light driving.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 1.5, inStock: false },
-    { id: "PRD-305", name: "Interior Ambient Lighting", category: "Lighting", price: 60, description: "Customizable multi-color interior light strips.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
-    { id: "PRD-306", name: "HID Xenon Conversion Kit", category: "Lighting", price: 140, description: "Bright xenon output, daylight-white tone.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 1.5, inStock: true },
-
-    // ---------------- BODY ----------------
-    { id: "PRD-401", name: "Carbon Fiber Spoiler", category: "Body", price: 299, description: "Aerodynamic lightweight rear spoiler.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 1.5, inStock: true },
-    { id: "PRD-402", name: "Carbon Fiber Hood", category: "Body", price: 750, description: "Lightweight carbon fiber hood, reduces weight.", fits: ["sedan"], needsFitting: true, fittingHours: 2, inStock: false },
-    { id: "PRD-403", name: "Front Splitter Kit", category: "Body", price: 260, description: "Aggressive front splitter improves aero.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 1, inStock: true },
-    { id: "PRD-404", name: "Side Skirt Extensions", category: "Body", price: 190, description: "Sleek side skirts, lowers visual stance.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 2, inStock: true },
-    { id: "PRD-405", name: "Widebody Fender Flares", category: "Body", price: 420, description: "Bolt-on flares, wider aggressive stance.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 4, inStock: false },
-    { id: "PRD-406", name: "Custom Grille Insert", category: "Body", price: 130, description: "Mesh grille insert, sportier front-end look.", fits: ["hatchback", "sedan", "SUV"], needsFitting: false, fittingHours: 0, inStock: true },
-
-    // ---------------- BRAKES ----------------
-    { id: "PRD-501", name: "Ceramic Brake Pads", category: "Brakes", price: 85, description: "Low dust, noise-free stopping power.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 1.5, inStock: true },
-    { id: "PRD-502", name: "Racing Brake Pads", category: "Brakes", price: 95, description: "High-heat racing pads, superior stopping.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 1.5, inStock: true },
-    { id: "PRD-503", name: "Slotted Brake Rotors", category: "Brakes", price: 220, description: "Slotted rotors improve heat dissipation.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2, inStock: true },
-    { id: "PRD-504", name: "Big Brake Caliper Kit", category: "Brakes", price: 890, description: "6-piston caliper upgrade for track days.", fits: ["sedan", "SUV"], needsFitting: true, fittingHours: 5, inStock: false },
-    { id: "PRD-505", name: "Stainless Brake Lines", category: "Brakes", price: 75, description: "Braided steel lines, firmer pedal feel.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2, inStock: true },
-
-    // ---------------- SUSPENSION ----------------
-    { id: "PRD-601", name: "Coilover Suspension Kit", category: "Suspension", price: 680, description: "Fully adjustable coilovers, precise handling.", fits: ["hatchback", "sedan"], needsFitting: true, fittingHours: 5, inStock: true },
-    { id: "PRD-602", name: "Sport Lowering Springs", category: "Suspension", price: 240, description: "Lowers center of gravity, sharper handling.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 4, inStock: true },
-    { id: "PRD-603", name: "Adjustable Sway Bar Kit", category: "Suspension", price: 195, description: "Reduces body roll, confident cornering.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 2.5, inStock: false },
-    { id: "PRD-604", name: "Strut Tower Brace", category: "Suspension", price: 130, description: "Adds chassis rigidity, precise steering.", fits: ["hatchback", "sedan"], needsFitting: false, fittingHours: 0, inStock: true },
-    { id: "PRD-605", name: "Performance Bushings Set", category: "Suspension", price: 85, description: "Polyurethane bushings, tighter response.", fits: ["hatchback", "sedan", "SUV"], needsFitting: true, fittingHours: 6, inStock: true },
-];
+// The list lives in catalog.js. Each page load works on its own copy, because
+// Add/Edit/Delete change it (in memory only; a reload brings the list back).
+let products = PRODUCTS.map(p => ({ ...p, fits: [...p.fits] }));
 
 // ==========================================
 // 2. THEME TOGGLE
@@ -159,34 +115,26 @@ const renderProducts = (data) => {
 // ==========================================
 // 5. SEARCH, FILTER & SORT (Task 3) [cite: 50, 56]
 // ==========================================
+// The filter bar's current values, in the shape filterProducts() takes.
+const readFilterInputs = () => {
+    const maxPrice = document.getElementById('maxPriceFilter').value;
+    return {
+        searchTerm: document.getElementById('searchInput').value,
+        category: document.getElementById('categoryFilter').value,
+        maxPrice: maxPrice === '' ? null : Number(maxPrice),
+        carType: document.getElementById('fitsFilter').value,
+        sortBy: document.getElementById('sortFilter').value
+    };
+};
+
+let shownOnPage = [];   // the products the grid shows right now
+
 window.applyFilters = () => {
-    let searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
-    let category = document.getElementById('categoryFilter').value;
-    let maxPrice = document.getElementById('maxPriceFilter').value;
-    let carType = document.getElementById('fitsFilter').value;
-    let sortBy = document.getElementById('sortFilter').value;
-
-    // 6. Array Method: filter() - Chaining multiple conditions
-    let filteredData = products.filter(item => {
-        // String searching
-        let matchesSearch = item.name.toLowerCase().includes(searchTerm) || 
-                            item.description.toLowerCase().includes(searchTerm);
-        
-        let matchesCategory = category === 'All' || item.category === category;
-        let matchesPrice = maxPrice === '' || item.price <= Number(maxPrice);
-        let matchesCar = carType === 'All' || item.fits.includes(carType);
-
-        return matchesSearch && matchesCategory && matchesPrice && matchesCar;
-    });
-
-    // 7. Array Method: sort() - Sorting by different parameters
-    if (sortBy === 'priceLowHigh') {
-        filteredData.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'priceHighLow') {
-        filteredData.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'nameAZ') {
-        filteredData.sort((a, b) => a.name.localeCompare(b.name));
-    }
+    const filters = readFilterInputs();
+    const category = filters.category;
+    // The rules live in catalog.js, so the agent's search uses the same ones.
+    const filteredData = filterProducts(products, filters);
+    shownOnPage = filteredData;
 
     syncCategoryChips(category); // highlight the matching quick-category button
     renderProducts(filteredData);
@@ -397,11 +345,18 @@ const demoOrderResult = document.getElementById('demoOrderResult');
 
 const announce = (message) => { cartStatus.textContent = message; };
 const itemsText = (n) => `${n} ${n === 1 ? 'item' : 'items'}`;
+const money = (n) => `$${n}`;
+
+// Goes up by one on every cart change and every demo order. A demo order must
+// name the version it was made for, so nobody confirms one cart and orders
+// another (the assistant may change the cart while the visitor looks at it).
+let cartVersion = 0;
+let latestOrder = null;
 
 function renderCart() {
     const { lines, itemCount, total } = cart.getCart();
     document.getElementById('cartCount').textContent = itemsText(itemCount);
-    document.getElementById('cartTotal').textContent = `$${total}`;
+    document.getElementById('cartTotal').textContent = money(total);
     document.getElementById('cartEmpty').classList.toggle('hidden', lines.length > 0);
     demoOrderForm.classList.toggle('hidden', lines.length === 0);
 
@@ -428,6 +383,236 @@ function renderCart() {
     }).join('');
 }
 
+// ---------- Plain-data views (copies, never live objects) ----------
+const productView = (p) => ({
+    id: p.id,
+    name: p.name,
+    category: p.category,
+    price: money(p.price),
+    description: p.description,
+    fits: [...p.fits],
+    needsFitting: p.needsFitting,
+    fittingHours: p.fittingHours,
+    inStock: p.inStock
+});
+
+const cartView = () => {
+    const { lines, itemCount, total } = cart.getCart();
+    return {
+        version: cartVersion,
+        lines: lines.map(l => ({
+            id: l.id, name: l.name, price: money(l.price), qty: l.qty,
+            lineTotal: money(l.lineTotal), problem: l.problem
+        })),
+        itemCount,
+        total: money(total),
+        readyToOrder: cart.checkDemoOrder().ok
+    };
+};
+
+const orderView = (order) => ({
+    orderId: order.orderId,
+    name: order.name,
+    lines: order.lines.map(l => ({ id: l.id, name: l.name, price: money(l.price), qty: l.qty, lineTotal: money(l.lineTotal) })),
+    itemCount: order.itemCount,
+    total: money(order.total),
+    note: 'Demo order: no payment was taken and nothing was sent.'
+});
+
+// Text that only the page's HTML holds.
+const pageFacts = () => ({
+    demoNotice: document.getElementById('demoNotice').textContent.replace(/\s+/g, ' ').trim()
+});
+
+const cleanFilters = (f = {}) => ({
+    searchTerm: f.searchTerm || '',
+    category: f.category || 'All',
+    maxPrice: f.maxPrice === undefined || f.maxPrice === null ? null : f.maxPrice,
+    carType: f.carType || 'All',
+    sortBy: f.sortBy || 'default'
+});
+
+const linesSummary = (c) => `Cart: ${itemsText(c.itemCount)}, ${c.total}.`;
+
+// ---------- The page object ----------
+// The page's own buttons and the assistant (site-actions.js) call these same
+// methods, so both follow one set of rules. Each method checks its input first
+// and returns { ok: false, reason } without changing anything when it refuses.
+// Focus moves and form resets stay in the page's handlers below.
+const page = {
+    /** Product ids when the page loaded (for the assistant's argument lists). */
+    catalogIds() {
+        return PRODUCTS.map(p => p.id);
+    },
+
+    /** Everything the page shows: catalog, filters, cart and latest demo order. */
+    getState() {
+        return {
+            ok: true,
+            store: 'ApexRide',
+            pageFacts: pageFacts(),
+            catalog: products.map(productView),
+            categories: [...CATEGORIES],
+            carTypes: [...CAR_TYPES],
+            filtersOnPage: readFilterInputs(),
+            shownOnPage: shownOnPage.map(p => p.id),
+            cart: cartView(),
+            maxQtyPerLine: MAX_QTY,
+            latestDemoOrder: latestOrder
+        };
+    },
+
+    /** Read only: the products the filter bar would show for these filters. */
+    searchProducts(filters) {
+        const used = cleanFilters(filters);
+        const found = filterProducts(products, used);
+        return { ok: true, filters: used, count: found.length, products: found.map(productView) };
+    },
+
+    /** Sets all five filters on the page (missing ones go back to "any") and shows the result. */
+    showProducts(filters) {
+        const used = cleanFilters(filters);
+        document.getElementById('searchInput').value = used.searchTerm;
+        document.getElementById('categoryFilter').value = used.category;
+        document.getElementById('maxPriceFilter').value = used.maxPrice === null ? '' : String(used.maxPrice);
+        document.getElementById('fitsFilter').value = used.carType;
+        document.getElementById('sortFilter').value = used.sortBy;
+        window.applyFilters();
+        return {
+            ok: true,
+            filtersOnPage: readFilterInputs(),
+            count: shownOnPage.length,
+            shownOnPage: shownOnPage.map(p => ({ id: p.id, name: p.name }))
+        };
+    },
+
+    addToCart(id, qty = 1) {
+        const result = cart.addToCart(id, qty);
+        if (!result.ok) {
+            announce(result.reason);
+            return { ok: false, reason: result.reason };
+        }
+        cartVersion += 1;
+        demoOrderResult.classList.add('hidden');
+        renderCart();
+        const c = cartView();
+        const line = c.lines.find(l => l.id === id);
+        announce(`Added ${line.name} to the cart (${line.qty} in cart). ${linesSummary(c)}`);
+        return { ok: true, cart: c };
+    },
+
+    /**
+     * Sets exact quantities: [{ id, qty }]. qty 0 removes the line.
+     * Checks every line before changing any.
+     */
+    setCartQuantities(lines) {
+        if (!Array.isArray(lines) || lines.length === 0) {
+            return { ok: false, reason: 'No quantities were given.' };
+        }
+        const ids = lines.map(l => l && l.id);
+        if (new Set(ids).size !== ids.length) {
+            return { ok: false, reason: 'Each product may appear only once.' };
+        }
+        const inCart = new Set(cart.getCart().lines.map(l => l.id));
+        const removals = lines.filter(l => l.qty === 0).map(l => l.id);
+        const missing = removals.find(id => !inCart.has(id));
+        if (missing !== undefined) {
+            const reason = `${missing} is not in the cart.`;
+            announce(reason);
+            return { ok: false, reason };
+        }
+        const sets = lines.filter(l => l.qty !== 0);
+        if (sets.length) {
+            // cart.js checks every line before it changes any.
+            const result = cart.setCartQuantities(Object.fromEntries(sets.map(l => [l.id, l.qty])));
+            if (!result.ok) {
+                announce(result.reason);
+                return { ok: false, reason: result.reason };
+            }
+        }
+        removals.forEach(id => cart.removeFromCart(id));   // checked above, cannot fail
+        cartVersion += 1;
+        demoOrderResult.classList.add('hidden');
+        renderCart();
+        const c = cartView();
+        const said = lines.map(l => {
+            if (l.qty === 0) return `Removed ${l.id}.`;
+            const line = c.lines.find(x => x.id === l.id);
+            return `${line.name}: ${line.qty} in cart.`;
+        });
+        announce(`${said.join(' ')} ${linesSummary(c)}`);
+        return { ok: true, cart: c };
+    },
+
+    removeFromCart(id) {
+        const before = cart.getCart().lines.find(l => l.id === id);
+        const result = cart.removeFromCart(id);
+        if (!result.ok) {
+            announce(result.reason);
+            return { ok: false, reason: result.reason };
+        }
+        cartVersion += 1;
+        demoOrderResult.classList.add('hidden');
+        renderCart();
+        const c = cartView();
+        announce(`Removed ${before.name}. ${linesSummary(c)}`);
+        return { ok: true, cart: c };
+    },
+
+    /**
+     * Read only: would placeDemoOrder({ name, expectedVersion }) go through now?
+     * The confirmation dialog calls it first, so a refused order opens no dialog.
+     */
+    checkDemoOrder({ name, expectedVersion } = {}) {
+        if (expectedVersion !== cartVersion) {
+            return {
+                ok: false,
+                field: 'expectedVersion',
+                reason: `The cart changed since it was read (version ${expectedVersion}, now ${cartVersion}). Read the cart again.`
+            };
+        }
+        const cleanName = typeof name === 'string' ? name.trim() : '';
+        if (!cleanName) return { ok: false, field: 'name', reason: 'Please enter your name.' };
+        const check = cart.checkDemoOrder();
+        if (!check.ok) return { ok: false, reason: check.reason };
+        return { ok: true, name: cleanName, cart: cartView() };
+    },
+
+    /** Stores a demo order for the current cart and empties it. Nothing is charged or sent. */
+    placeDemoOrder({ name, expectedVersion } = {}) {
+        const check = page.checkDemoOrder({ name, expectedVersion });
+        if (!check.ok) {
+            announce(check.reason);
+            renderCart();
+            return check;
+        }
+        const result = cart.placeDemoOrder(name);
+        if (!result.ok) {
+            announce(result.reason);
+            return { ok: false, reason: result.reason };
+        }
+        cartVersion += 1;
+        latestOrder = orderView(result.order);
+        renderCart();
+        demoOrderResult.textContent =
+            `Demo order ${latestOrder.orderId} for ${latestOrder.name}: ${itemsText(latestOrder.itemCount)}, total ${latestOrder.total}. ` +
+            'This is a demo: no payment was taken and nothing was sent.';
+        demoOrderResult.classList.remove('hidden');
+        announce(`Demo order ${latestOrder.orderId} placed. The cart is now empty.`);
+        return { ok: true, order: latestOrder, cart: cartView() };
+    },
+
+    /** The version the page's own order form passes. */
+    cartVersion() {
+        return cartVersion;
+    }
+};
+
+/** The page object the assistant's actions wrap (site-actions.js). */
+export const App = { page };
+
+// ---------- The page's own buttons and form ----------
+
 // Re-rendering replaces the buttons, so put focus back on the same one
 // (or the cart heading if that button is gone or disabled).
 function restoreFocus(action, id) {
@@ -442,15 +627,7 @@ function restoreFocus(action, id) {
 document.getElementById('productsGrid').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-add-to-cart]');
     if (!btn) return;
-    const result = cart.addToCart(btn.dataset.addToCart, 1);
-    demoOrderResult.classList.add('hidden');
-    renderCart();
-    if (result.ok) {
-        const line = result.lines.find(l => l.id === btn.dataset.addToCart);
-        announce(`Added ${line.name} to the cart (${line.qty} in cart). Cart: ${itemsText(result.itemCount)}, $${result.total}.`);
-    } else {
-        announce(result.reason);
-    }
+    page.addToCart(btn.dataset.addToCart, 1);
 });
 
 // +/- and Remove inside the cart
@@ -461,14 +638,8 @@ cartLinesEl.addEventListener('click', (e) => {
     const line = cart.getCart().lines.find(l => l.id === id);
     if (!line) return;
 
-    let result;
-    if (action === 'remove') result = cart.removeFromCart(id);
-    else result = cart.setCartQuantities({ [id]: line.qty + (action === 'plus' ? 1 : -1) });
-
-    renderCart();
-    if (!result.ok) announce(result.reason);
-    else if (action === 'remove') announce(`Removed ${line.name}. Cart: ${itemsText(result.itemCount)}, $${result.total}.`);
-    else announce(`${line.name}: ${result.lines.find(l => l.id === id).qty} in cart. Cart: ${itemsText(result.itemCount)}, $${result.total}.`);
+    if (action === 'remove') page.removeFromCart(id);
+    else page.setCartQuantities([{ id, qty: line.qty + (action === 'plus' ? 1 : -1) }]);
     restoreFocus(action, id);
 });
 
@@ -476,20 +647,9 @@ cartLinesEl.addEventListener('click', (e) => {
 demoOrderForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const nameInput = document.getElementById('demoOrderName');
-    const result = cart.placeDemoOrder(nameInput.value);
-    if (!result.ok) {
-        announce(result.reason);
-        renderCart();
-        return;
-    }
-    const { order } = result;
+    const result = page.placeDemoOrder({ name: nameInput.value, expectedVersion: cartVersion });
+    if (!result.ok) return;
     nameInput.value = '';
-    renderCart();
-    demoOrderResult.textContent =
-        `Demo order ${order.orderId} for ${order.name}: ${itemsText(order.itemCount)}, total $${order.total}. ` +
-        'This is a demo: no payment was taken and nothing was sent.';
-    demoOrderResult.classList.remove('hidden');
-    announce(`Demo order ${order.orderId} placed. The cart is now empty.`);
     document.getElementById('cartHeading').focus();
 });
 
