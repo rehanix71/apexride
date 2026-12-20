@@ -1,5 +1,5 @@
 import { createCart, MAX_QTY } from './cart.js';
-import { PRODUCTS, CATEGORIES, CAR_TYPES, filterProducts } from './catalog.js';
+import { PRODUCTS, CATEGORIES, CAR_TYPES, filterProducts, termRepeatsCategory } from './catalog.js';
 
 // ==========================================
 // 1. INITIAL DATA (Array of Objects) [cite: 13, 36]
@@ -128,6 +128,9 @@ const readFilterInputs = () => {
 };
 
 let shownOnPage = [];   // the products the grid shows right now
+
+// ai-search.js is a plain script, so it reads this rule from window.
+window.termRepeatsCategory = termRepeatsCategory;
 
 window.applyFilters = () => {
     const filters = readFilterInputs();

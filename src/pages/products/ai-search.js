@@ -36,8 +36,13 @@ function applyAiFilters(filters) {
     const fitsFilter = document.getElementById('fitsFilter');
     const sortFilter = document.getElementById('sortFilter');
 
-    searchInput.value = filters.searchTerm || '';
-    categoryFilter.value = VALID_CATEGORIES.includes(filters.category) ? filters.category : 'All';
+    const category = VALID_CATEGORIES.includes(filters.category) ? filters.category : 'All';
+    // "cheap brakes" gives category Brakes and the word "brakes"; the word adds
+    // nothing, so leave the search box empty.
+    const repeats = typeof window.termRepeatsCategory === 'function'
+        && window.termRepeatsCategory(filters.searchTerm, category);
+    searchInput.value = repeats ? '' : (filters.searchTerm || '');
+    categoryFilter.value = category;
     maxPriceFilter.value = (filters.maxPrice === null || filters.maxPrice === undefined) ? '' : filters.maxPrice;
 
     fitsFilter.value = VALID_CAR_TYPES.includes(filters.carType) ? filters.carType : 'All';
@@ -63,7 +68,8 @@ async function handleAiSearch() {
         applyAiFilters(filters);
 
         const parts = [];
-        if (filters.searchTerm) parts.push(`matching "${filters.searchTerm}"`);
+        const usedTerm = document.getElementById('searchInput').value;
+        if (usedTerm) parts.push(`matching "${usedTerm}"`);
         if (filters.category && filters.category !== 'All') parts.push(`in ${filters.category}`);
         if (filters.maxPrice) parts.push(`under $${filters.maxPrice}`);
         if (VALID_CAR_TYPES.includes(filters.carType) && filters.carType !== 'All') parts.push(`that fit a ${filters.carType}`);

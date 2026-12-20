@@ -61,6 +61,39 @@ export const CAR_TYPES = ["hatchback", "sedan", "SUV"];
 export const SORT_OPTIONS = ["default", "priceLowHigh", "priceHighLow", "nameAZ"];
 
 /**
+ * The singular form of each word in a search: "brakes" -> "brake",
+ * "batteries" -> "battery". Words ending in "ss" ("glass") and short words keep
+ * their "s". Lowercased and trimmed.
+ */
+export function singularize(text) {
+    return String(text || '').toLowerCase().trim().split(/\s+/).map(word => {
+        if (word.length > 4 && word.endsWith('ies')) return word.slice(0, -3) + 'y';
+        if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
+        return word;
+    }).join(' ');
+}
+
+/**
+ * True when the text contains the search term, in singular or plural:
+ * "brakes" finds "Racing Brake Pads". An empty term matches everything.
+ */
+export function matchesSearchTerm(text, term) {
+    const haystack = String(text || '').toLowerCase();
+    const needle = String(term || '').toLowerCase().trim();
+    if (!needle) return true;
+    return haystack.includes(needle) || haystack.includes(singularize(needle));
+}
+
+/**
+ * True when the search term only repeats the category, in singular or plural and
+ * any case: "brakes", "Brake" and "BRAKES" all repeat "Brakes".
+ */
+export function termRepeatsCategory(term, category) {
+    const t = singularize(term);
+    return t !== '' && !!category && category !== 'All' && t === singularize(category);
+}
+
+/**
  * Filter and sort products with the same rules as the page's filter bar.
  *
  * filters: { searchTerm, category ("All" or a category), maxPrice (number or
@@ -78,8 +111,9 @@ export function filterProducts(list, filters = {}) {
     // 6. Array Method: filter() - Chaining multiple conditions
     const filteredData = list.filter(item => {
         // String searching
-        const matchesSearch = item.name.toLowerCase().includes(searchTerm) ||
-                              item.description.toLowerCase().includes(searchTerm);
+        // Singular or plural: "brakes" finds "Brake Pads".
+        const matchesSearch = matchesSearchTerm(item.name, searchTerm) ||
+                              matchesSearchTerm(item.description, searchTerm);
 
         const matchesCategory = category === 'All' || item.category === category;
         const matchesPrice = maxPrice === null || item.price <= maxPrice;
